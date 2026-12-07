@@ -26,7 +26,14 @@ data class SystemValue(
     val type: String,      // bool | int | string | array | secret
     val isSet: Boolean,
     val value: JsonElement?,
-)
+    /** Меняется только на сервере (occ): изменение с телефона может отрезать приложение от сервера. */
+    val readOnly: Boolean = false,
+) {
+    companion object {
+        /** Для ncadmin_api < 0.1.2, который ещё не отдаёт признак readOnly. */
+        val SERVER_ONLY_KEYS = setOf("maintenance", "trusted_domains")
+    }
+}
 
 /**
  * Клиент companion-приложения ncadmin_api (см. server-app/).
@@ -88,6 +95,7 @@ class CompanionRepository(private val ocs: OcsClient) {
                 type = o?.str("type") ?: "string",
                 isSet = o?.bool("set") ?: false,
                 value = o?.get("value"),
+                readOnly = o?.bool("readOnly") ?: (k in SystemValue.SERVER_ONLY_KEYS),
             )
         }
     }
