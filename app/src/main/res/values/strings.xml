@@ -27,7 +27,7 @@
     <string name="login_waiting">Завершите вход в браузере. Ожидаю подтверждение…</string>
     <string name="login_cancel">Отменить вход</string>
     <string name="login_error_not_admin">Учётная запись %1$s не входит в группу admin. Нужны права администратора.</string>
-    <string name="login_error_version">Сервер Nextcloud %1$s не поддерживается. Поддерживаются версии 34 и 35.</string>
+    <string name="login_error_version">Сервер Nextcloud %1$s не поддерживается. Поддерживаются версии 33 и новее.</string>
     <string name="login_error_url">Некорректный адрес сервера</string>
     <string name="login_accounts_title">Сохранённые серверы</string>
     <string name="login_add_account">Добавить сервер</string>
