@@ -16,6 +16,7 @@ adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || tr
 EXTRA=()
 if [ "$PREFIX" = "tablet" ]; then
   EXTRA=(--ez orbit.immersive true)   # hide the taskbar
+  adb shell settings put secure immersive_mode_confirmations confirmed
   # Same 1280x800 dp layout, fewer pixels to render
   adb shell wm size 1920x1200
   adb shell wm density 240
