@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="112" height="112">
+  <defs>
+    <clipPath id="r"><rect width="108" height="108" rx="26"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D2532"/><stop offset="1" stop-color="#0B0E13"/></linearGradient>
+    <radialGradient id="g1" cx="30" cy="24" r="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5AAAFF" stop-opacity=".55"/><stop offset="1" stop-color="#5AAAFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx="92" cy="98" r="66" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9C8CFF" stop-opacity=".45"/><stop offset="1" stop-color="#9C8CFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ring" x1="15" y1="40" x2="85" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CFE8FF"/><stop offset=".55" stop-color="#7CC4FF"/><stop offset="1" stop-color="#9C8CFF"/></linearGradient>
+    <linearGradient id="sph" x1="34" y1="36" x2="66" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CFE8FF"/><stop offset=".55" stop-color="#7CC4FF"/><stop offset="1" stop-color="#9C8CFF"/></linearGradient>
+    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <rect width="108" height="108" fill="url(#g1)"/>
+    <rect width="108" height="108" fill="url(#g2)"/>
+    <g transform="translate(22 20.7) scale(.64)">
+      <ellipse cx="50" cy="52" rx="35" ry="13" fill="none" stroke="url(#ring)" stroke-width="4" transform="rotate(-18 50 52)"/>
+      <circle cx="50" cy="52" r="16" fill="url(#fill)" stroke="url(#sph)" stroke-width="4"/>
+      <path d="M42.5 45.5C44.5 42.8 47.8 41.5 51 42" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="81.9" cy="39.1" r="5.5" fill="#CFE8FF"/>
+    </g>
+  </g>
+</svg>

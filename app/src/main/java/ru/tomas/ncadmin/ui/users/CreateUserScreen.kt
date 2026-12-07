@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -19,7 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import ru.tomas.ncadmin.ui.theme.GlassTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,7 +116,7 @@ fun CreateUserScreen(
     LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.users_new)) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { GlassTopBar(title = { Text(stringResource(R.string.users_new)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -146,7 +147,7 @@ fun CreateUserScreen(
                 visualTransformation = if (showPassword) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 trailingIcon = {
-                    androidx.compose.material3.TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) "Скрыть" else "Показать") }
+                    androidx.compose.material3.TextButton(onClick = { showPassword = !showPassword }) { Text(if (showPassword) L.s(R.string.action_hide) else L.s(R.string.action_show)) }
                 },
             )
 
@@ -154,7 +155,7 @@ fun CreateUserScreen(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = s.quotaMode == "default", onClick = { vm.update { copy(quotaMode = "default") } }, label = { Text(stringResource(R.string.user_quota_default)) })
                 FilterChip(selected = s.quotaMode == "none", onClick = { vm.update { copy(quotaMode = "none") } }, label = { Text(stringResource(R.string.user_quota_unlimited)) })
-                FilterChip(selected = s.quotaMode == "custom", onClick = { vm.update { copy(quotaMode = "custom") } }, label = { Text("Своя") })
+                FilterChip(selected = s.quotaMode == "custom", onClick = { vm.update { copy(quotaMode = "custom") } }, label = { Text(L.s(R.string.quota_custom_short)) })
             }
             if (s.quotaMode == "custom") {
                 OutlinedTextField(value = s.quotaCustom, onValueChange = { v -> vm.update { copy(quotaCustom = v) } }, singleLine = true, label = { Text("10 GB / 500 MB / 1 TB") }, modifier = Modifier.fillMaxWidth())

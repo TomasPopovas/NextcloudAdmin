@@ -1,18 +1,56 @@
-name: Build APK
+name: Build
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a release with this version (e.g. 1.0.0). Leave empty for a test build.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Web-upload helper: an `orbit-patch.tar.gz` in the repository root is unpacked over
+      # the tree (paths listed in `orbit-patch.delete` are removed) and committed back.
+      - name: Apply uploaded patch
+        if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -f orbit-patch.tar.gz ]; then
+            tar -xzf orbit-patch.tar.gz
+            if [ -f orbit-patch.delete ]; then xargs -r git rm -rq --ignore-unmatch < orbit-patch.delete; rm -f orbit-patch.delete; fi
+            git rm -q --cached orbit-patch.tar.gz; rm -f orbit-patch.tar.gz
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "$MSG"
+            git push
+          fi
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ -n "${{ inputs.release }}" ]; then V="${{ inputs.release }}"
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF#refs/tags/v}"
+          else V="$(grep -oP 'val ver = .*?"\K[0-9.]+' app/build.gradle.kts)-dev.${{ github.run_number }}"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Version: $V"
 
       - uses: actions/setup-java@v4
         with:
@@ -23,37 +61,48 @@ jobs:
         with:
           gradle-version: 8.11.1
 
-      # Первый запуск: распаковать NextcloudAdmin.zip в корень репозитория,
-      # сгенерировать gradle wrapper и закоммитить исходники.
-      - name: Import sources from archive
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ORBIT_KEYSTORE_B64 }}
         run: |
-          if [ -f NextcloudAdmin.zip ]; then
-            unzip -q NextcloudAdmin.zip -d _import
-            cp -a _import/NextcloudAdmin/. .
-            rm -rf _import NextcloudAdmin.zip
-            gradle wrapper --gradle-version 8.11.1 --no-daemon
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git add -f gradle/wrapper/gradle-wrapper.jar
-            git commit -m "Import NC Admin sources"
-            git push
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/orbit.jks"
+            echo "ORBIT_KEYSTORE=$RUNNER_TEMP/orbit.jks" >> "$GITHUB_ENV"
+            echo "Release key: repository secret"
+          else
+            echo "Release key: debug (add ORBIT_KEYSTORE_B64 / ORBIT_KEYSTORE_PASSWORD secrets for a permanent key)"
           fi
 
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+      - name: Build APK
+        env:
+          ORBIT_VERSION: ${{ steps.ver.outputs.version }}
+          ORBIT_KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+          ORBIT_KEY_ALIAS: ${{ secrets.ORBIT_KEY_ALIAS }}
+          ORBIT_KEY_PASSWORD: ${{ secrets.ORBIT_KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --stacktrace
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/Orbit-${{ steps.ver.outputs.version }}.apk"
+          tar -C server-app -czf dist/ncadmin_api.tar.gz ncadmin_api
 
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: NcAdmin-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Orbit-${{ steps.ver.outputs.version }}
+          path: dist/
+          retention-days: 14
 
-      - name: Publish GitHub Release
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk NcAdmin-debug.apk
-          gh release create "build-${{ github.run_number }}" NcAdmin-debug.apk \
-            --title "NC Admin debug build #${{ github.run_number }}" \
-            --notes "Debug APK (подписан отладочным ключом), коммит ${{ github.sha }}"
+          V="${{ steps.ver.outputs.version }}"
+          NOTES="docs/releases/v$V.md"
+          [ -f "$NOTES" ] || { echo "Orbit $V" > "$RUNNER_TEMP/notes.md"; NOTES="$RUNNER_TEMP/notes.md"; }
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" dist/* --clobber
+            gh release edit "v$V" --title "Orbit $V" --notes-file "$NOTES"
+          else
+            gh release create "v$V" dist/* --target "${{ github.sha }}" --title "Orbit $V" --notes-file "$NOTES" --latest
+          fi

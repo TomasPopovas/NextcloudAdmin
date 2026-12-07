@@ -9,6 +9,7 @@ class NcAdminApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        L.init(this)
         container = AppContainer(this)
     }
 }

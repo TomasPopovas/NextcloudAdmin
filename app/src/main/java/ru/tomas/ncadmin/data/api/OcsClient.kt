@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data.api
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -29,7 +31,18 @@ class OcsException(
     val isAuthError: Boolean get() = httpCode == 401 || ocsStatus == 997
     val isForbidden: Boolean get() = httpCode == 403 || ocsStatus == 403 || ocsStatus == 998
     val isNotFound: Boolean get() = httpCode == 404 || ocsStatus == 404 || ocsStatus == 101
+
+    /** Сервер требует подтверждение пароля (PasswordConfirmationRequired). */
+    val isPasswordConfirmationRequired: Boolean
+        get() = (httpCode == 403 || ocsStatus == 403) &&
+            (message?.contains("confirmation", ignoreCase = true) == true ||
+                message?.contains("подтвержд", ignoreCase = true) == true)
 }
+
+/** Companion-приложение ncadmin_api не установлено — запись недоступна. */
+class CompanionMissingException : IOException(
+    L.s(R.string.err_companion_required)
+)
 
 /**
  * Параметр формы: обычное значение либо массив (groups[]=a&groups[]=b).
@@ -47,6 +60,9 @@ fun List<String>.multi(): FormValue = FormValue.Multi(this)
  * совпадают с ocs.meta.statuscode). Возвращает ocs.data как JsonElement.
  *
  * Nextcloud 34 и 35 используют одинаковый Provisioning API, отдельных веток не требуется.
+ *
+ * [confirmHook] вызывается, когда сервер отвечает «требуется подтверждение пароля»;
+ * если он вернул true, запрос повторяется один раз.
  */
 class OcsClient(
     private val http: OkHttpClient,
@@ -55,6 +71,9 @@ class OcsClient(
     private val appPassword: String?,
 ) {
     val json: Json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    @Volatile
+    var confirmHook: (suspend () -> Boolean)? = null
 
     suspend fun get(path: String, query: Map<String, String> = emptyMap()): JsonElement =
         request("GET", path, query, null)
@@ -73,9 +92,31 @@ class OcsClient(
         path: String,
         query: Map<String, String>,
         form: Map<String, FormValue>?,
+        allowConfirm: Boolean = true,
+    ): JsonElement {
+        return try {
+            execute(method, path, query, form)
+        } catch (e: OcsException) {
+            val hook = confirmHook
+            // Любой 403 на запись считаем кандидатом на «нужно подтверждение пароля»:
+            // текст ошибки может быть локализован, а лишний confirm безвреден.
+            val needsConfirm = e.isPasswordConfirmationRequired || (method != "GET" && e.httpCode == 403)
+            if (allowConfirm && needsConfirm && hook != null && hook()) {
+                request(method, path, query, form, allowConfirm = false)
+            } else {
+                throw e
+            }
+        }
+    }
+
+    private suspend fun execute(
+        method: String,
+        path: String,
+        query: Map<String, String>,
+        form: Map<String, FormValue>?,
     ): JsonElement = withContext(Dispatchers.IO) {
         val urlBuilder = (baseUrl.trimEnd('/') + path).toHttpUrlOrNull()?.newBuilder()
-            ?: throw IOException("Некорректный URL: $baseUrl$path")
+            ?: throw IOException(L.s(R.string.err_bad_url, baseUrl + path))
         urlBuilder.addQueryParameter("format", "json")
         query.forEach { (k, v) -> urlBuilder.addQueryParameter(k, v) }
 
@@ -110,14 +151,18 @@ class OcsClient(
             val meta = ocs?.get("meta")?.let { it as? JsonObject }
             val ocsStatus = meta?.get("statuscode")?.jsonPrimitive?.intOrNull ?: -1
             val ocsMessage = meta?.get("message")?.jsonPrimitive?.contentOrNull
+            // Companion и некоторые контроллеры кладут текст ошибки в data.message
+            val dataMessage = (ocs?.get("data") as? JsonObject)?.get("message")?.jsonPrimitive?.contentOrNull
 
             val ok = resp.isSuccessful && (ocsStatus == 100 || ocsStatus in 200..299 || ocsStatus == -1)
             if (!ok) {
-                val msg = ocsMessage?.takeIf { it.isNotBlank() && it != "OK" }
+                val msg = listOf(dataMessage, ocsMessage)
+                    .firstOrNull { !it.isNullOrBlank() && it != "OK" }
                     ?: when (resp.code) {
-                        401 -> "Требуется авторизация (неверный app-пароль?)"
-                        403 -> "Недостаточно прав"
-                        404 -> "Не найдено"
+                        401 -> L.s(R.string.err_unauthorized)
+                        403 -> L.s(R.string.err_forbidden)
+                        404 -> L.s(R.string.err_not_found)
+                        503 -> L.s(R.string.err_maintenance)
                         else -> "HTTP ${resp.code}"
                     }
                 throw OcsException(resp.code, ocsStatus, msg)

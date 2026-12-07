@@ -1,77 +1,261 @@
-# NC Admin — Android-клиент администратора Nextcloud
+<div align="center">
 
-Приложение для администрирования Nextcloud 34 / 35 с телефона: пользователи, группы,
-а далее — параметры сервера. Kotlin + Jetpack Compose, без Hilt, минимум зависимостей.
+<img src="docs/orbit-icon.svg" width="112" alt="Orbit icon">
 
-## Этап 1 (этот архив)
+# Orbit
 
-- Вход через **Login Flow v2** (браузер → app-password; работает с 2FA и SSO). Основной пароль
-  приложение не видит и не хранит.
-- Несколько серверов; app-пароли в `EncryptedSharedPreferences` (ключ в Android Keystore).
-- При входе проверяется версия сервера (`cloud/capabilities`, допускаются major 34 и 35)
-  и членство в группе `admin`.
-- **Пользователи**: список с поиском и постраничной подгрузкой, фильтр активные/заблокированные,
-  карточка (профиль, квота и занятое место, группы, субадмин-группы, последний вход, бэкенд),
-  редактирование displayname/email/телефона/адреса/сайта, квота (по умолчанию / без ограничений /
-  своя), смена пароля, блокировка/разблокировка, удаление, приветственное письмо,
-  добавление/удаление из групп, назначение/снятие администратора групп, создание пользователя.
-- **Группы**: список с числом участников, создание, переименование, удаление, состав группы,
-  добавление/удаление участников (поиск по пользователям).
+**Nextcloud administration in your pocket**
 
-## Сборка
+[![Build](https://github.com/TomasPopovas/orbit-nextcloud-admin/actions/workflows/build.yml/badge.svg)](https://github.com/TomasPopovas/orbit-nextcloud-admin/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/TomasPopovas/orbit-nextcloud-admin?label=release)](https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest)
+![Nextcloud 33+](https://img.shields.io/badge/Nextcloud-33%2B-0082c9)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)
 
-1. Android Studio Ladybug (2024.2) или новее, JDK 17.
-2. Открыть папку проекта. Gradle wrapper скачает Gradle 8.11.1 (в архиве нет `gradle-wrapper.jar` —
-   Android Studio предложит его сгенерировать, либо выполните `gradle wrapper` при установленном Gradle).
-3. `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+[English](#english) · [Deutsch](#deutsch) · [Русский](#русский)
 
-minSdk 26, targetSdk 35. Для http:// без TLS нужно разрешить cleartext в манифесте
-(`android:usesCleartextTraffic="true"`) — по умолчанию выключено.
+<br>
 
-## Структура
+<img src="docs/screenshots/phone-overview.png" width="200" alt="Overview">&nbsp;
+<img src="docs/screenshots/phone-users.png" width="200" alt="People">&nbsp;
+<img src="docs/screenshots/phone-user.png" width="200" alt="User profile">&nbsp;
+<img src="docs/screenshots/phone-servers.png" width="200" alt="Servers">
 
+</div>
+
+---
+
+## English
+
+Orbit is an Android app for Nextcloud administrators. Check how a server is doing, manage people and groups, and change server settings from your phone, tablet or foldable — without opening the web admin panel.
+
+### Features
+
+- **Overview** — server status, number of users, users active in the last 24 hours, free space, accounts that ran out of quota or are disabled. Also available as a **home-screen widget**.
+- **People** — search and filters, full profile, quota and storage use, group and group-admin membership; create, edit, disable, delete, reset password, send the welcome e-mail.
+- **Groups** — members and group admins; create, rename, delete, add and remove members.
+- **Server settings** — sharing, password policy and enforced 2FA, federation, default quota and background jobs, theming, apps on/off, and `config.php` values (mail server, logging, sessions, previews…).
+- **Several servers** — switch between them in one tap, with a live reachability check.
+- **Safe by design** — settings that could cut the phone off from the server (`maintenance`, `trusted_domains`) are read-only and can be changed on the server only; core apps cannot be disabled from the app.
+- **Liquid-glass interface** — dark and light theme; a sidebar and list + details layout on tablets and unfolded foldables.
+- **English, German and Russian** — follows the system language (or the per-app language on Android 13+).
+- **Demo mode** — try everything with sample data, no server needed.
+
+### Screenshots
+
+<p>
+<img src="docs/screenshots/phone-overview-light.png" width="180" alt="Overview, light">&nbsp;
+<img src="docs/screenshots/phone-groups.png" width="180" alt="Groups">&nbsp;
+<img src="docs/screenshots/phone-settings.png" width="180" alt="Server settings">&nbsp;
+<img src="docs/screenshots/phone-system.png" width="180" alt="config.php">
+</p>
+<p>
+<img src="docs/screenshots/tablet-users.png" width="420" alt="Tablet: people">&nbsp;
+<img src="docs/screenshots/tablet-overview.png" width="420" alt="Tablet: overview">
+</p>
+
+### Requirements
+
+- Android 8.0 or newer
+- Nextcloud **33 or newer**, reachable over HTTPS
+- An account in the `admin` group
+- Optional but recommended: the **ncadmin_api** companion app on the server (see below). Without it everything is read-only, because Nextcloud requires password confirmation for every change and an app password cannot provide it.
+
+### Install the app
+
+1. Download `Orbit-<version>.apk` from the [latest release](https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest).
+2. Open it on the phone and allow installing apps from this source.
+3. Enter your server address and sign in in the browser (Login Flow v2). Works with 2FA and SSO.
+
+If an earlier test build (“NC Admin”, `build-N`) is installed, uninstall it first — it was signed with a different key.
+
+### Install the companion app (server)
+
+Run on the Nextcloud server; replace `/var/www/nextcloud` with your Nextcloud directory and `www-data` with the web-server user.
+
+```bash
+cd /var/www/nextcloud
+curl -fL -o /tmp/ncadmin_api.tar.gz \
+  https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest/download/ncadmin_api.tar.gz
+sudo tar -xzf /tmp/ncadmin_api.tar.gz -C apps        # or custom_apps, if you use it
+sudo chown -R www-data:www-data apps/ncadmin_api
+sudo -u www-data php occ app:enable ncadmin_api
 ```
-app/src/main/java/ru/tomas/ncadmin/
-├── NcAdminApp.kt, MainActivity.kt
-├── data/
-│   ├── AppContainer.kt          — ручной DI, Session на аккаунт
-│   ├── api/OcsClient.kt         — OCS v2 поверх OkHttp, разбор ocs/meta/data
-│   ├── api/JsonExt.kt, Models.kt — мягкий разбор JSON (PHP: [] vs {}), NcUser/NcGroup/NcQuota
-│   ├── auth/LoginFlow.kt        — Login Flow v2
-│   ├── auth/AccountStore.kt     — зашифрованное хранилище аккаунтов
-│   └── repo/                    — UsersRepository, GroupsRepository, ServerRepository
-└── ui/
-    ├── nav/NavGraph.kt
-    ├── login/, home/, users/, groups/, common/
+
+Rollback (removes the companion, the app goes back to read-only):
+
+```bash
+sudo -u www-data php occ app:disable ncadmin_api
+sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 ```
 
-## Используемые API
+Update: repeat the installation (the folder is overwritten), then `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Do not use `occ upgrade` for this — it also updates every other app from the store. Details and API: [server-app/README.md](server-app/README.md).
 
-| Действие | Запрос |
-|---|---|
-| Версия сервера | `GET /ocs/v2.php/cloud/capabilities` |
-| Текущий пользователь | `GET /ocs/v2.php/cloud/user` |
-| Список пользователей | `GET /ocs/v2.php/cloud/users/details?search&limit&offset` |
-| Создать | `POST /ocs/v2.php/cloud/users` |
-| Изменить поле | `PUT /ocs/v2.php/cloud/users/{id}` (`key`, `value`) |
-| Вкл/выкл | `PUT …/users/{id}/enable` / `disable` |
-| Удалить | `DELETE …/users/{id}` |
-| Группы пользователя | `POST`/`DELETE …/users/{id}/groups` (`groupid`) |
-| Субадмин | `POST`/`DELETE …/users/{id}/subadmins` |
-| Welcome-письмо | `POST …/users/{id}/welcome` |
-| Группы | `GET /ocs/v2.php/cloud/groups/details`, `POST /groups`, `PUT /groups/{id}`, `DELETE /groups/{id}` |
-| Состав группы | `GET …/groups/{id}/users/details` |
+### Security and privacy
 
-Nextcloud 34 и 35 используют один и тот же Provisioning API; в 35.0.3 исправлена серверная
-фильтрация по `enabled` — пока фильтр делается на клиенте по загруженной странице.
+- Sign-in uses **Login Flow v2**: the app receives an app password and never sees the admin password. You can revoke it any time in *Personal settings → Security*.
+- App passwords are stored only on the device, encrypted (AES-256-GCM, key in the Android Keystore).
+- HTTPS only. No analytics, no ads, no third-party services — the app talks only to your servers.
+- The companion app does not weaken authentication: only a signed-in administrator can use it, and its `config.php` allow-list contains no database credentials, secrets or paths.
 
-## Дорожная карта
+### Build from source
 
-- **Этап 2 — Параметры сервера** через `GET/POST/DELETE /ocs/v2.php/apps/provisioning_api/api/v1/config/apps/{app}/{key}`:
-  общий доступ (`core/shareapi_*`), фоновые задания (`core/backgroundjobs_mode`),
-  почтовый сервер (`core/mail_*`), политики паролей (`password_policy/*`), Theming (`theming/*`),
-  список/включение приложений (`cloud/apps`).
-- **Этап 3** — дашборд `serverinfo` (нагрузка, место, активные пользователи), просмотр логов,
-  тёмная тема, EN-локализация.
-- **Этап 4 (опционально)** — companion-приложение на стороне Nextcloud для настроек из
-  `config.php` и `occ` (trusted_domains, maintenance mode, уровень логирования).
+JDK 17 and the Android SDK (API 35) are required.
+
+```bash
+./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk
+```
+
+Every push is built by GitHub Actions. Releases are created from tags `vX.Y.Z` (or via *Actions → Build → Run workflow* with a version); the release gets the APK, `ncadmin_api.tar.gz` and the notes from `docs/releases/`. Screenshots are produced by the *Screenshots* workflow in demo mode.
+
+Tech: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; no Google Play Services.
+
+---
+
+## Deutsch
+
+Orbit ist eine Android-App für Nextcloud-Administratoren. Behalten Sie den Zustand des Servers im Blick, verwalten Sie Benutzer und Gruppen und ändern Sie Servereinstellungen auf Smartphone, Tablet oder Foldable — ohne die Web-Administration zu öffnen.
+
+### Funktionen
+
+- **Übersicht** — Serverstatus, Anzahl der Benutzer, aktive Benutzer der letzten 24 Stunden, freier Speicher, Konten mit vollem Kontingent oder deaktivierte Konten. Auch als **Widget für den Startbildschirm**.
+- **Personen** — Suche und Filter, vollständiges Profil, Kontingent und Speichernutzung, Gruppen- und Gruppenadmin-Mitgliedschaften; anlegen, bearbeiten, deaktivieren, löschen, Passwort zurücksetzen, Willkommens-E-Mail senden.
+- **Gruppen** — Mitglieder und Gruppenadmins; anlegen, umbenennen, löschen, Mitglieder hinzufügen und entfernen.
+- **Servereinstellungen** — Freigabe, Passwortrichtlinie und erzwungene 2FA, Federation, Standard-Kontingent und Hintergrundjobs, Design, Apps ein/aus sowie `config.php`-Werte (Mailserver, Logging, Sitzungen, Vorschauen…).
+- **Mehrere Server** — Wechsel mit einem Tipp, mit Live-Erreichbarkeitsprüfung.
+- **Sicher konzipiert** — Einstellungen, die das Telefon vom Server aussperren könnten (`maintenance`, `trusted_domains`), sind schreibgeschützt und nur auf dem Server änderbar; Kern-Apps lassen sich in der App nicht deaktivieren.
+- **Liquid-Glass-Oberfläche** — helles und dunkles Design; Seitenleiste und Liste + Details auf Tablets und aufgeklappten Foldables.
+- **Englisch, Deutsch und Russisch** — folgt der Systemsprache (oder der App-Sprache ab Android 13).
+- **Demo-Modus** — alles mit Beispieldaten ausprobieren, ohne Server.
+
+### Voraussetzungen
+
+- Android 8.0 oder neuer
+- Nextcloud **33 oder neuer**, per HTTPS erreichbar
+- Ein Konto in der Gruppe `admin`
+- Optional, aber empfohlen: die Begleit-App **ncadmin_api** auf dem Server (siehe unten). Ohne sie ist alles schreibgeschützt, weil Nextcloud für jede Änderung eine Passwortbestätigung verlangt, die ein App-Passwort nicht liefern kann.
+
+### App installieren
+
+1. `Orbit-<Version>.apk` aus dem [neuesten Release](https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest) herunterladen.
+2. Auf dem Telefon öffnen und die Installation aus dieser Quelle erlauben.
+3. Serveradresse eingeben und im Browser anmelden (Login Flow v2). Funktioniert mit 2FA und SSO.
+
+Ist ein früherer Test-Build („NC Admin“, `build-N`) installiert, diesen zuerst deinstallieren — er wurde mit einem anderen Schlüssel signiert.
+
+### Begleit-App installieren (Server)
+
+Auf dem Nextcloud-Server ausführen; `/var/www/nextcloud` durch Ihr Nextcloud-Verzeichnis und `www-data` durch den Webserver-Benutzer ersetzen.
+
+```bash
+cd /var/www/nextcloud
+curl -fL -o /tmp/ncadmin_api.tar.gz \
+  https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest/download/ncadmin_api.tar.gz
+sudo tar -xzf /tmp/ncadmin_api.tar.gz -C apps        # oder custom_apps, falls verwendet
+sudo chown -R www-data:www-data apps/ncadmin_api
+sudo -u www-data php occ app:enable ncadmin_api
+```
+
+Rückgängig machen (entfernt die Begleit-App, die App ist danach wieder schreibgeschützt):
+
+```bash
+sudo -u www-data php occ app:disable ncadmin_api
+sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
+```
+
+Aktualisieren: Installation wiederholen (der Ordner wird überschrieben), dann `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Bitte nicht `occ upgrade` verwenden — das aktualisiert auch alle anderen Apps aus dem Store. Details und API: [server-app/README.md](server-app/README.md).
+
+### Sicherheit und Datenschutz
+
+- Die Anmeldung nutzt **Login Flow v2**: Die App erhält ein App-Passwort und sieht das Admin-Passwort nie. Es lässt sich jederzeit unter *Persönliche Einstellungen → Sicherheit* widerrufen.
+- App-Passwörter werden nur auf dem Gerät gespeichert, verschlüsselt (AES-256-GCM, Schlüssel im Android Keystore).
+- Nur HTTPS. Keine Analyse, keine Werbung, keine Drittanbieter — die App spricht nur mit Ihren Servern.
+- Die Begleit-App schwächt die Authentifizierung nicht: Nutzen kann sie nur ein angemeldeter Administrator, und ihre `config.php`-Freigabeliste enthält keine Datenbankzugänge, Geheimnisse oder Pfade.
+
+### Aus dem Quellcode bauen
+
+Benötigt werden JDK 17 und das Android SDK (API 35).
+
+```bash
+./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk
+```
+
+Jeder Push wird von GitHub Actions gebaut. Releases entstehen aus Tags `vX.Y.Z` (oder über *Actions → Build → Run workflow* mit einer Version) und enthalten die APK, `ncadmin_api.tar.gz` und die Notizen aus `docs/releases/`. Die Screenshots erzeugt der Workflow *Screenshots* im Demo-Modus.
+
+Technik: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; ohne Google Play Services.
+
+---
+
+## Русский
+
+Orbit — Android-приложение для администраторов Nextcloud. Следите за состоянием сервера, управляйте пользователями и группами и меняйте параметры сервера с телефона, планшета или складного смартфона — без веб-панели администратора.
+
+### Возможности
+
+- **Обзор** — состояние сервера, число пользователей, активные за последние сутки, свободное место, учётные записи с заполненной квотой и заблокированные. Есть **виджет для рабочего стола**.
+- **Люди** — поиск и фильтры, полный профиль, квота и занятое место, группы и администрирование групп; создание, редактирование, блокировка, удаление, смена пароля, приветственное письмо.
+- **Группы** — участники и администраторы групп; создание, переименование, удаление, добавление и удаление участников.
+- **Параметры сервера** — общий доступ, политика паролей и обязательная 2FA, федерация, квота по умолчанию и фоновые задания, оформление, включение и выключение приложений, параметры `config.php` (почта, логирование, сессии, превью…).
+- **Несколько серверов** — переключение в одно касание, с проверкой доступности.
+- **Безопасность по умолчанию** — параметры, которые могут отрезать телефон от сервера (`maintenance`, `trusted_domains`), доступны только для чтения и меняются только на сервере; системные приложения из Orbit выключить нельзя.
+- **Интерфейс Liquid Glass** — тёмная и светлая тема; боковая панель и режим «список + карточка» на планшетах и раскрытых складных смартфонах.
+- **Английский, немецкий и русский** — по языку системы (или языку приложения в Android 13+).
+- **Демо-режим** — всё можно попробовать на примере данных, без сервера.
+
+### Требования
+
+- Android 8.0 или новее
+- Nextcloud **33 или новее**, доступный по HTTPS
+- Учётная запись в группе `admin`
+- Желательно: companion-приложение **ncadmin_api** на сервере (см. ниже). Без него всё доступно только для чтения: Nextcloud требует подтверждения пароля для любых изменений, а app-пароль его дать не может.
+
+### Установка приложения
+
+1. Скачайте `Orbit-<версия>.apk` из [последнего релиза](https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest).
+2. Откройте файл на телефоне и разрешите установку из этого источника.
+3. Введите адрес сервера и войдите через браузер (Login Flow v2). Работает с 2FA и SSO.
+
+Если установлена тестовая сборка («NC Admin», `build-N`), сначала удалите её — она подписана другим ключом.
+
+### Установка companion-приложения (сервер)
+
+Выполняется на сервере Nextcloud; замените `/var/www/nextcloud` на каталог вашего Nextcloud, а `www-data` — на пользователя веб-сервера.
+
+```bash
+cd /var/www/nextcloud
+curl -fL -o /tmp/ncadmin_api.tar.gz \
+  https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest/download/ncadmin_api.tar.gz
+sudo tar -xzf /tmp/ncadmin_api.tar.gz -C apps        # или custom_apps, если используется
+sudo chown -R www-data:www-data apps/ncadmin_api
+sudo -u www-data php occ app:enable ncadmin_api
+```
+
+Откат (companion удаляется, приложение снова работает только на чтение):
+
+```bash
+sudo -u www-data php occ app:disable ncadmin_api
+sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
+```
+
+Обновление: повторите установку (папка перезапишется), затем `occ app:disable ncadmin_api && occ app:enable ncadmin_api`. Не используйте для этого `occ upgrade` — он заодно обновит все остальные приложения из магазина. Подробности и API: [server-app/README.md](server-app/README.md).
+
+### Безопасность и приватность
+
+- Вход по **Login Flow v2**: приложение получает app-пароль и никогда не видит пароль администратора. Его можно отозвать в любой момент в «Личные настройки → Безопасность».
+- App-пароли хранятся только на устройстве в зашифрованном виде (AES-256-GCM, ключ в Android Keystore).
+- Только HTTPS. Никакой аналитики, рекламы и сторонних сервисов — приложение обращается только к вашим серверам.
+- Companion не ослабляет аутентификацию: им может пользоваться только вошедший администратор, а белый список `config.php` не содержит доступа к БД, секретов и путей.
+
+### Сборка из исходников
+
+Нужны JDK 17 и Android SDK (API 35).
+
+```bash
+./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk
+```
+
+Каждый push собирается в GitHub Actions. Релизы создаются из тегов `vX.Y.Z` (или через *Actions → Build → Run workflow* с номером версии) и содержат APK, `ncadmin_api.tar.gz` и описание из `docs/releases/`. Скриншоты делает workflow *Screenshots* в демо-режиме.
+
+Технологии: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; без Google Play Services.

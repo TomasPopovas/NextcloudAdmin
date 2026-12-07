@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,10 +41,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import ru.tomas.ncadmin.ui.theme.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import ru.tomas.ncadmin.ui.theme.GlassTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -98,9 +100,9 @@ fun UserDetailScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { GlassSnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
+            GlassTopBar(
                 title = { Text(state.user?.displayNameOrId ?: userId, maxLines = 1) },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
@@ -215,7 +217,7 @@ fun UserDetailScreen(
                     items = user.subadmin,
                     onAdd = { dialog = Dialog.ADD_SUBADMIN },
                     onRemove = { vm.removeSubadmin(it) },
-                    removeConfirmText = { "Снять администрирование группы $it?" },
+                    removeConfirmText = { L.s(R.string.user_subadmin_remove_confirm, it) },
                 )
                 Spacer(Modifier.height(24.dp))
             }

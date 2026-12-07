@@ -15,7 +15,7 @@ object HttpFactory {
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
-                        .header("User-Agent", "NextcloudAdmin-Android/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "Orbit-Android/${BuildConfig.VERSION_NAME}")
                         .build()
                 )
             }
