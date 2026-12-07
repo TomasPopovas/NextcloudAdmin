@@ -13,6 +13,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import ru.tomas.ncadmin.ui.nav.NcAdminNavHost
 import ru.tomas.ncadmin.ui.theme.LocalThemeState
 import ru.tomas.ncadmin.ui.theme.NcAdminTheme
@@ -28,6 +31,12 @@ class MainActivity : ComponentActivity() {
         val forced = LaunchOptions.theme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
         val saved = forced
             ?: runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
+        if (LaunchOptions.immersive) {
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.navigationBars())
+            }
+        }
         setContent {
             var mode by remember { mutableStateOf(saved) }
             val systemDark = isSystemInDarkTheme()

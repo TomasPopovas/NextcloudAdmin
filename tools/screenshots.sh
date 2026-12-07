@@ -13,7 +13,9 @@ adb shell settings put global hide_error_dialogs 1 || true
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 # Gesture navigation: on tablets the taskbar then stays hidden
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
+EXTRA=()
 if [ "$PREFIX" = "tablet" ]; then
+  EXTRA=(--ez orbit.immersive true)   # hide the taskbar
   # Same 1280x800 dp layout, fewer pixels to render
   adb shell wm size 1920x1200
   adb shell wm density 240
@@ -33,7 +35,7 @@ demo notifications -e visible false
 shot() {
   local name="$1"; shift
   adb shell am force-stop "$PKG"
-  adb shell am start -W -n "$PKG/.MainActivity" --ez orbit.demo true "$@" >/dev/null
+  adb shell am start -W -n "$PKG/.MainActivity" --ez orbit.demo true "${EXTRA[@]}" "$@" >/dev/null
   sleep 7
   adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
   sleep 1
