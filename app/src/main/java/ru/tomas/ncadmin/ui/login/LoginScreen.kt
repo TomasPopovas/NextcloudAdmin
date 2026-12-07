@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -59,7 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.auth.Account
-import ru.tomas.ncadmin.ui.common.ConfirmDialog
+import ru.tomas.ncadmin.ui.common.BackButton
 import ru.tomas.ncadmin.ui.common.ncFactory
 import ru.tomas.ncadmin.ui.theme.ButtonKind
 import ru.tomas.ncadmin.ui.theme.Glass
@@ -72,18 +73,19 @@ import ru.tomas.ncadmin.ui.theme.GlassListRow
 import ru.tomas.ncadmin.ui.theme.GlassSection
 import ru.tomas.ncadmin.ui.theme.GlassTextField
 import ru.tomas.ncadmin.ui.theme.IconBadge
+import ru.tomas.ncadmin.ui.theme.OrbitMark
 import ru.tomas.ncadmin.ui.theme.Tone
 import ru.tomas.ncadmin.ui.theme.glass
 
 @Composable
 fun LoginScreen(
     onLoggedIn: () -> Unit,
+    onBack: (() -> Unit)? = null,
     vm: LoginViewModel = viewModel(factory = ncFactory { c, _ -> LoginViewModel(c) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val p = Glass.colors
-    var accountToRemove by remember { mutableStateOf<Account?>(null) }
 
     LaunchedEffect(Unit) {
         vm.events.collect { ev ->
@@ -103,11 +105,15 @@ fun LoginScreen(
             contentPadding = PaddingValues(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            item { Spacer(Modifier.statusBarsPadding().height(40.dp)) }
+            item {
+                Row(Modifier.statusBarsPadding().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (onBack != null) BackButton(onBack)
+                }
+            }
             item { FloatingLogo() }
             item {
                 Column {
-                    Text("Подключение\nк серверу", style = MaterialTheme.typography.displaySmall, color = p.text)
+                    Text(if (onBack != null) "Новый\nсервер" else "Подключение\nк серверу", style = MaterialTheme.typography.displaySmall, color = p.text)
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "Вход через браузер по Login Flow v2. Пароль администратора приложение не видит и не хранит.",
@@ -151,33 +157,6 @@ fun LoginScreen(
                     }
                 }
             }
-            if (state.accounts.isNotEmpty()) {
-                item {
-                    GlassSection(stringResource(R.string.login_accounts_title)) {
-                        state.accounts.forEachIndexed { i, acc ->
-                            if (i > 0) GlassDivider(inset = 68.dp)
-                            GlassListRow(
-                                acc.host,
-                                subtitle = buildString {
-                                    append(acc.loginName)
-                                    if (acc.serverVersion.isNotBlank()) append(" · Nextcloud ").append(acc.serverVersion)
-                                },
-                                leading = { IconBadge(Icons.Rounded.Cloud, Tone.Accent) },
-                                trailing = {
-                                    GlassIconButton(
-                                        Icons.Rounded.DeleteOutline,
-                                        stringResource(R.string.login_remove_account),
-                                        onClick = { accountToRemove = acc },
-                                        size = 38.dp,
-                                        tint = p.text3,
-                                    )
-                                },
-                                onClick = { vm.selectAccount(acc.id) },
-                            )
-                        }
-                    }
-                }
-            }
             item {
                 Text(
                     "Поддерживается Nextcloud 33 и новее · только HTTPS",
@@ -190,34 +169,21 @@ fun LoginScreen(
         }
     }
 
-    accountToRemove?.let { acc ->
-        ConfirmDialog(
-            title = stringResource(R.string.login_remove_account),
-            text = stringResource(R.string.login_remove_confirm, acc.host),
-            confirmLabel = stringResource(R.string.action_delete),
-            destructive = true,
-            onConfirm = { vm.removeAccount(acc.id) },
-            onDismiss = { accountToRemove = null },
-        )
-    }
 }
 
 @Composable
 private fun FloatingLogo() {
-    val p = Glass.colors
     val t = rememberInfiniteTransition(label = "logo")
     val y = t.animateFloat(0f, 1f, infiniteRepeatable(tween(3600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "y")
+    val orbit = t.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(6000, easing = LinearEasing)), label = "orbit")
     Box(
         Modifier
-            .size(76.dp)
-            .graphicsLayer {
-                translationY = -10f * y.value
-                rotationZ = -4f * y.value
-            }
-            .glass(RoundedCornerShape(26.dp), GlassLevel.STRONG),
+            .size(84.dp)
+            .graphicsLayer { translationY = -8f * y.value }
+            .glass(RoundedCornerShape(28.dp), GlassLevel.STRONG),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Hub, contentDescription = null, tint = p.accent, modifier = Modifier.size(38.dp))
+        OrbitMark(Modifier.size(70.dp), satellite = orbit.value)
     }
 }
 
