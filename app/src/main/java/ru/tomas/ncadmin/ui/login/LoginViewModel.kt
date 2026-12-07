@@ -78,7 +78,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                 val probe = container.probeSession(candidate)
                 val info: ServerInfo = probe.server.serverInfo()
                 if (!info.isSupported) {
-                    _state.update { it.copy(phase = LoginPhase.Error("Nextcloud ${info.versionString} не поддерживается (нужна 34 или 35)")) }
+                    _state.update { it.copy(phase = LoginPhase.Error("Nextcloud ${info.versionString} не поддерживается (нужна 33 или новее)")) }
                     return@launch
                 }
                 val me = probe.server.currentUser()
