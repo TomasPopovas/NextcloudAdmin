@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,7 @@ fun UsersScreen(
             item {
                 LargeHeader(
                     title = stringResource(R.string.users_title),
-                    subtitle = if (state.users.isNotEmpty()) "Загружено: ${state.users.size}" else null,
+                    subtitle = if (state.users.isNotEmpty()) L.s(R.string.users_loaded, state.users.size) else null,
                     modifier = Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 6.dp),
                 ) {
                     GlassIconButton(Icons.Rounded.Refresh, stringResource(R.string.action_refresh), onClick = vm::reload)
@@ -95,7 +96,7 @@ fun UsersScreen(
                 state.loading -> item { GlassSkeletonList(Modifier.padding(horizontal = 0.dp)) }
                 state.error != null && state.users.isEmpty() -> item { GlassError(state.error!!, onRetry = vm::reload) }
                 state.visible.isEmpty() -> item {
-                    GlassEmpty("Никого не нашлось. Измените запрос или фильтр.", Modifier.padding(top = 24.dp), icon = Icons.Rounded.SearchOff)
+                    GlassEmpty(L.s(R.string.users_empty), Modifier.padding(top = 24.dp), icon = Icons.Rounded.SearchOff)
                 }
                 else -> {
                     items(state.visible, key = { it.id }) { user ->
@@ -152,8 +153,8 @@ private fun UserCard(user: NcUser, selected: Boolean, onClick: () -> Unit) {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when {
                         !user.enabled -> StatusPill(stringResource(R.string.users_disabled_badge), Tone.Neutral)
-                        pct != null && pct >= 95 -> StatusPill("Квота $pct %", Tone.Danger)
-                        "admin" in user.groups -> StatusPill("Админ", Tone.Accent)
+                        pct != null && pct >= 95 -> StatusPill(L.s(R.string.quota_pct, pct), Tone.Danger)
+                        "admin" in user.groups -> StatusPill(L.s(R.string.badge_admin), Tone.Accent)
                     }
                 }
             },

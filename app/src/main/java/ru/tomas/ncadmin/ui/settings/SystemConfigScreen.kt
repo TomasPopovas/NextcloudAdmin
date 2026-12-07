@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,58 +63,58 @@ import ru.tomas.ncadmin.ui.common.userMessage
 
 /** Группировка ключей config.php для экрана. */
 private val SYSTEM_GROUPS: List<Pair<String, (String) -> Boolean>> = listOf(
-    "Почтовый сервер" to { k -> k.startsWith("mail_") },
-    "Безопасность и сессии" to { k ->
+    L.s(R.string.sys_group_mail) to { k -> k.startsWith("mail_") },
+    L.s(R.string.sys_group_security) to { k ->
         k.startsWith("auth.") || k.startsWith("ratelimit.") || k in setOf("session_lifetime", "remember_login_cookie_lifetime", "token_auth_enforced")
     },
-    "Файлы" to { k -> k.contains("retention") || k.startsWith("preview") || k == "enable_previews" || k == "filelocking.enabled" || k.contains("directory") },
-    "Общие" to { _: String -> true },
+    L.s(R.string.sys_group_files) to { k -> k.contains("retention") || k.startsWith("preview") || k == "enable_previews" || k == "filelocking.enabled" || k.contains("directory") },
+    L.s(R.string.sys_group_general) to { _: String -> true },
 )
 
 private val KEY_TITLES = mapOf(
-    "mail_smtpmode" to "Режим отправки (smtp / sendmail / qmail)",
-    "mail_sendmailmode" to "Режим sendmail (smtp / pipe)",
-    "mail_smtphost" to "SMTP-сервер",
-    "mail_smtpport" to "SMTP-порт",
-    "mail_smtpsecure" to "Шифрование (пусто / ssl / tls)",
-    "mail_smtpauth" to "Требуется аутентификация",
-    "mail_smtpname" to "Имя пользователя SMTP",
-    "mail_smtppassword" to "Пароль SMTP",
-    "mail_from_address" to "Адрес отправителя (часть до @)",
-    "mail_domain" to "Домен отправителя",
-    "mail_smtpdebug" to "Отладка SMTP в лог",
-    "mail_smtptimeout" to "Таймаут SMTP, сек",
-    "maintenance" to "Режим обслуживания",
-    "maintenance_window_start" to "Начало окна обслуживания (час UTC)",
-    "loglevel" to "Уровень логирования (0 debug … 4 fatal)",
-    "log_rotate_size" to "Ротация лога, байт (0 — выкл.)",
-    "trusted_domains" to "Доверенные домены",
-    "overwrite.cli.url" to "URL для cron и ссылок в письмах",
-    "default_language" to "Язык по умолчанию",
-    "default_locale" to "Локаль по умолчанию",
-    "default_phone_region" to "Регион телефонов (ISO 3166-1)",
-    "defaultapp" to "Приложение по умолчанию",
-    "skeletondirectory" to "Каталог-шаблон новых пользователей",
-    "templatedirectory" to "Каталог шаблонов документов",
-    "knowledgebaseenabled" to "Показывать базу знаний",
-    "allow_user_to_change_display_name" to "Разрешить менять отображаемое имя",
-    "lost_password_link" to "Ссылка восстановления пароля",
-    "has_internet_connection" to "Есть доступ в интернет",
-    "updatechecker" to "Проверять обновления",
-    "updater.release.channel" to "Канал обновлений",
-    "upgrade.disable-web" to "Запретить обновление через веб",
-    "auth.bruteforce.protection.enabled" to "Защита от перебора паролей",
-    "ratelimit.protection.enabled" to "Ограничение частоты запросов",
-    "session_lifetime" to "Время жизни сессии, сек",
-    "remember_login_cookie_lifetime" to "Время жизни «Запомнить меня», сек",
-    "token_auth_enforced" to "Только app-пароли для клиентов",
-    "auth.webauthn.enabled" to "Вход по WebAuthn",
-    "trashbin_retention_obligation" to "Хранение корзины (auto, D, auto/D, D/auto)",
-    "versions_retention_obligation" to "Хранение версий",
-    "filelocking.enabled" to "Блокировка файлов",
-    "enable_previews" to "Генерировать превью",
-    "preview_max_x" to "Макс. ширина превью",
-    "preview_max_y" to "Макс. высота превью",
+    "mail_smtpmode" to L.s(R.string.sys_mail_smtpmode),
+    "mail_sendmailmode" to L.s(R.string.sys_mail_sendmailmode),
+    "mail_smtphost" to L.s(R.string.sys_mail_smtphost),
+    "mail_smtpport" to L.s(R.string.sys_mail_smtpport),
+    "mail_smtpsecure" to L.s(R.string.sys_mail_secure),
+    "mail_smtpauth" to L.s(R.string.sys_mail_auth),
+    "mail_smtpname" to L.s(R.string.sys_mail_smtpname),
+    "mail_smtppassword" to L.s(R.string.sys_mail_smtppassword),
+    "mail_from_address" to L.s(R.string.sys_mail_from),
+    "mail_domain" to L.s(R.string.sys_mail_domain),
+    "mail_smtpdebug" to L.s(R.string.sys_mail_debug),
+    "mail_smtptimeout" to L.s(R.string.sys_mail_timeout),
+    "maintenance" to L.s(R.string.sys_maintenance),
+    "maintenance_window_start" to L.s(R.string.sys_maint_window),
+    "loglevel" to L.s(R.string.sys_loglevel),
+    "log_rotate_size" to L.s(R.string.sys_log_rotate),
+    "trusted_domains" to L.s(R.string.sys_trusted_domains),
+    "overwrite.cli.url" to L.s(R.string.sys_overwrite_cli_url),
+    "default_language" to L.s(R.string.sys_default_language),
+    "default_locale" to L.s(R.string.sys_default_locale),
+    "default_phone_region" to L.s(R.string.sys_phone_region),
+    "defaultapp" to L.s(R.string.sys_defaultapp),
+    "skeletondirectory" to L.s(R.string.sys_skeletondir),
+    "templatedirectory" to L.s(R.string.sys_templatedir),
+    "knowledgebaseenabled" to L.s(R.string.sys_knowledgebase),
+    "allow_user_to_change_display_name" to L.s(R.string.sys_change_displayname),
+    "lost_password_link" to L.s(R.string.sys_lost_password),
+    "has_internet_connection" to L.s(R.string.sys_internet),
+    "updatechecker" to L.s(R.string.sys_updatechecker),
+    "updater.release.channel" to L.s(R.string.sys_update_channel),
+    "upgrade.disable-web" to L.s(R.string.sys_disable_web_upgrade),
+    "auth.bruteforce.protection.enabled" to L.s(R.string.sys_bruteforce),
+    "ratelimit.protection.enabled" to L.s(R.string.sys_ratelimit),
+    "session_lifetime" to L.s(R.string.sys_session_lifetime),
+    "remember_login_cookie_lifetime" to L.s(R.string.sys_remember_login),
+    "token_auth_enforced" to L.s(R.string.sys_token_auth),
+    "auth.webauthn.enabled" to L.s(R.string.sys_webauthn),
+    "trashbin_retention_obligation" to L.s(R.string.sys_trash_retention),
+    "versions_retention_obligation" to L.s(R.string.sys_versions_retention),
+    "filelocking.enabled" to L.s(R.string.sys_filelocking),
+    "enable_previews" to L.s(R.string.sys_previews),
+    "preview_max_x" to L.s(R.string.sys_preview_x),
+    "preview_max_y" to L.s(R.string.sys_preview_y),
 )
 
 data class SystemUiState(
@@ -166,11 +167,11 @@ class SystemConfigViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun set(key: String, value: String) = act("Сохранено: $key") { companion.setSystem(key, value) }
-    fun reset(key: String) = act("Сброшено: $key") { companion.deleteSystem(key) }
+    fun set(key: String, value: String) = act(L.s(R.string.saved_item, key)) { companion.setSystem(key, value) }
+    fun reset(key: String) = act(L.s(R.string.reset_item, key)) { companion.deleteSystem(key) }
     fun testMail() = act(null) {
         val to = companion.testMail()
-        _messages.send("Тестовое письмо отправлено на $to")
+        _messages.send(L.s(R.string.test_mail_sent, to))
     }
 }
 
@@ -194,7 +195,7 @@ fun SystemConfigScreen(
                 navigationIcon = { BackButton(onBack) },
                 actions = {
                     IconButton(onClick = vm::testMail, enabled = !state.busy && !state.companionMissing) {
-                        Icon(Icons.Default.Email, "Тестовое письмо")
+                        Icon(Icons.Default.Email, L.s(R.string.sys_test_mail))
                     }
                     IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) }
                 },
@@ -204,7 +205,7 @@ fun SystemConfigScreen(
         when {
             state.loading -> LoadingBox(Modifier.padding(padding))
             state.companionMissing -> ErrorBox(
-                "Параметры config.php доступны только через companion-приложение ncadmin_api. Установите его на сервере (server-app/README.md в репозитории).",
+                L.s(R.string.sys_companion_missing),
                 onRetry = vm::load, modifier = Modifier.padding(padding),
             )
             state.error != null -> ErrorBox(state.error!!, onRetry = vm::load, modifier = Modifier.padding(padding))
@@ -249,14 +250,14 @@ fun SystemConfigScreen(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         when (sv.type) {
-                            "array" -> "JSON-массив, например [\"cloud.example.ru\", \"10.0.0.5\"]"
-                            "int" -> "Целое число"
-                            "secret" -> "Текущее значение скрыто; введите новое"
-                            else -> "Строка"
+                            "array" -> L.s(R.string.sys_hint_array)
+                            "int" -> L.s(R.string.sys_hint_int)
+                            "secret" -> L.s(R.string.sys_hint_secret)
+                            else -> L.s(R.string.sys_hint_string)
                         },
                         style = MaterialTheme.typography.labelSmall,
                     )
-                    if (!sv.isSet) Text("Ключ сейчас не задан — действует значение по умолчанию", style = MaterialTheme.typography.labelSmall)
+                    if (!sv.isSet) Text(L.s(R.string.sys_key_unset), style = MaterialTheme.typography.labelSmall)
                 }
             },
             confirmButton = {
@@ -265,7 +266,7 @@ fun SystemConfigScreen(
             },
             dismissButton = {
                 Row {
-                    if (sv.isSet) TextButton(onClick = { vm.reset(sv.key); editing = null }) { Text("Удалить ключ") }
+                    if (sv.isSet) TextButton(onClick = { vm.reset(sv.key); editing = null }) { Text(L.s(R.string.sys_delete_key)) }
                     TextButton(onClick = { editing = null }) { Text(stringResource(R.string.action_cancel)) }
                 }
             },
@@ -287,10 +288,10 @@ private fun SystemRow(sv: SystemValue, enabled: Boolean, onToggle: (Boolean) -> 
         headlineContent = { Text(KEY_TITLES[sv.key] ?: sv.key) },
         supportingContent = {
             Column {
-                if (!isBool) Text(displayValue(sv) + if (!sv.isSet) "  (по умолчанию)" else "", maxLines = 3)
+                if (!isBool) Text(displayValue(sv) + if (!sv.isSet) L.s(R.string.sys_default_suffix) else "", maxLines = 3)
                 Text(sv.key, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                 if (sv.readOnly) Text(
-                    "Меняется только на сервере (occ)",
+                    L.s(R.string.sys_server_only),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error,
                 )
             }

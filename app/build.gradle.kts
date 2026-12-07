@@ -13,15 +13,37 @@ android {
         applicationId = "ru.tomas.ncadmin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // Версия берётся из тега (v1.2.3 → 1.2.3) в CI, локально — значение по умолчанию.
+        val ver = System.getenv("ORBIT_VERSION")?.removePrefix("v") ?: "1.0.0"
+        val parts = ver.split('.', '-').mapNotNull { it.toIntOrNull() } + listOf(0, 0, 0)
+        versionName = ver
+        versionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+    }
+
+    androidResources {
+        // Язык приложения можно выбрать в системных настройках Android 13+ (en, de, ru).
+        generateLocaleConfig = true
+    }
+
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("ORBIT_KEYSTORE")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("ORBIT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ORBIT_KEY_ALIAS") ?: "orbit"
+                keyPassword = System.getenv("ORBIT_KEY_PASSWORD") ?: System.getenv("ORBIT_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Без ключа в секретах репозитория релиз подписывается отладочным ключом.
+            signingConfig = if (System.getenv("ORBIT_KEYSTORE") != null) signingConfigs.getByName("release")
+            else signingConfigs.getByName("debug")
         }
         debug {
             isMinifyEnabled = false

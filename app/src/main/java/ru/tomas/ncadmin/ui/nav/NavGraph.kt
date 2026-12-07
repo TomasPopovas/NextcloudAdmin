@@ -1,5 +1,8 @@
 package ru.tomas.ncadmin.ui.nav
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.LaunchOptions
+import ru.tomas.ncadmin.R
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -37,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -108,14 +112,17 @@ object Routes {
 private val TOP_ROUTES = listOf(Routes.HOME, Routes.USERS, Routes.GROUPS, Routes.SETTINGS)
 
 private val TOP_ITEMS = listOf(
-    NavItem("Обзор", Icons.Rounded.Dashboard),
-    NavItem("Люди", Icons.Rounded.People),
-    NavItem("Группы", Icons.Rounded.Groups),
-    NavItem("Сервер", Icons.Rounded.Tune),
+    NavItem(L.s(R.string.nav_overview), Icons.Rounded.Dashboard),
+    NavItem(L.s(R.string.nav_people), Icons.Rounded.People),
+    NavItem(L.s(R.string.nav_groups), Icons.Rounded.Groups),
+    NavItem(L.s(R.string.nav_server), Icons.Rounded.Tune),
 )
 
 /** Ширина, начиная с которой включается боковая панель и режим «список + карточка» (планшет, раскрытый Fold). */
 private const val WIDE_DP = 600
+
+/** Выбор для двухпанельного режима, заданный при запуске (LaunchOptions). */
+private var pendingSelection: String? = null
 
 @Composable
 fun NcAdminNavHost() {
@@ -123,9 +130,13 @@ fun NcAdminNavHost() {
     val context = LocalContext.current
     val container = remember { (context.applicationContext as NcAdminApp).container }
     // Нет серверов — вход; один — сразу «Обзор»; несколько — выбор сервера.
+    val launchScreen = remember { LaunchOptions.consumeScreen() }
     val start = remember {
         val list = container.accounts.accounts.value
         when {
+            launchScreen == "login" -> Routes.LOGIN
+            launchScreen == "servers" && list.isNotEmpty() -> Routes.SERVERS
+            launchScreen != null && list.isNotEmpty() -> Routes.HOME
             list.isEmpty() -> Routes.LOGIN
             list.size == 1 -> {
                 if (container.accounts.current == null) container.accounts.setCurrent(list.first().id)
@@ -169,6 +180,21 @@ fun NcAdminNavHost() {
     }
     val switchAccount: () -> Unit = {
         nav.navigate(Routes.SERVERS) { launchSingleTop = true }
+    }
+    // Переход на экран из LaunchOptions (скриншоты, демо).
+    LaunchedEffect(launchScreen) {
+        val target = launchScreen ?: return@LaunchedEffect
+        val arg = target.substringAfter(':', "")
+        when (target.substringBefore(':')) {
+            "users" -> goTop(1)
+            "groups" -> goTop(2)
+            "settings" -> goTop(3)
+            "user" -> if (twoPane) { pendingSelection = arg; goTop(1) } else { goTop(1); nav.navigate(Routes.userDetail(arg)) }
+            "group" -> if (twoPane) { pendingSelection = arg; goTop(2) } else { goTop(2); nav.navigate(Routes.groupDetail(arg)) }
+            "section" -> { goTop(3); nav.navigate(Routes.section(arg)) }
+            "system" -> { goTop(3); nav.navigate(Routes.SETTINGS_SYSTEM) }
+            "apps" -> { goTop(3); nav.navigate(Routes.SETTINGS_APPS) }
+        }
     }
 
     GlassBackground {
@@ -305,7 +331,7 @@ private fun AppNavHost(nav: NavHostController, start: String, sidebar: Boolean, 
 /** Раскрытый Fold / планшет: список пользователей и карточка рядом. */
 @Composable
 private fun UsersTwoPane(onCreateUser: () -> Unit) {
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf<String?>(pendingSelection.also { pendingSelection = null }) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(0.5f).fillMaxHeight()) {
             UsersScreen(onOpenUser = { selected = it }, onCreateUser = onCreateUser, selectedId = selected)
@@ -313,7 +339,7 @@ private fun UsersTwoPane(onCreateUser: () -> Unit) {
         DetailPane(Modifier.weight(0.5f)) {
             val id = selected
             if (id == null) {
-                GlassEmpty("Выберите пользователя слева", Modifier.align(Alignment.Center), icon = Icons.Rounded.Person)
+                GlassEmpty(L.s(R.string.pane_pick_user), Modifier.align(Alignment.Center), icon = Icons.Rounded.Person)
             } else {
                 key(id) { UserDetailScreen(userId = id, onBack = { selected = null }) }
             }
@@ -323,7 +349,7 @@ private fun UsersTwoPane(onCreateUser: () -> Unit) {
 
 @Composable
 private fun GroupsTwoPane(onOpenUser: (String) -> Unit) {
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf<String?>(pendingSelection.also { pendingSelection = null }) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(0.5f).fillMaxHeight()) {
             GroupsScreen(onOpenGroup = { selected = it }, selectedId = selected)
@@ -331,7 +357,7 @@ private fun GroupsTwoPane(onOpenUser: (String) -> Unit) {
         DetailPane(Modifier.weight(0.5f)) {
             val id = selected
             if (id == null) {
-                GlassEmpty("Выберите группу слева", Modifier.align(Alignment.Center), icon = Icons.Rounded.Groups)
+                GlassEmpty(L.s(R.string.pane_pick_group), Modifier.align(Alignment.Center), icon = Icons.Rounded.Groups)
             } else {
                 key(id) { GroupDetailScreen(groupId = id, onBack = { selected = null }, onOpenUser = onOpenUser) }
             }
@@ -383,8 +409,8 @@ private fun SidebarFooter(onSwitchAccount: () -> Unit, compact: Boolean) {
     val themeIcon = if (theme.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode
     if (compact) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassIconButton(themeIcon, "Сменить тему", onClick = toggle)
-            GlassIconButton(Icons.Rounded.SwapHoriz, "Сменить сервер", onClick = onSwitchAccount)
+            GlassIconButton(themeIcon, L.s(R.string.action_toggle_theme), onClick = toggle)
+            GlassIconButton(Icons.Rounded.SwapHoriz, L.s(R.string.action_switch_server), onClick = onSwitchAccount)
         }
         return
     }
@@ -393,8 +419,8 @@ private fun SidebarFooter(onSwitchAccount: () -> Unit, compact: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassIconButton(themeIcon, "Сменить тему", onClick = toggle)
-        GlassIconButton(Icons.Rounded.SwapHoriz, "Сменить сервер", onClick = onSwitchAccount)
+        GlassIconButton(themeIcon, L.s(R.string.action_toggle_theme), onClick = toggle)
+        GlassIconButton(Icons.Rounded.SwapHoriz, L.s(R.string.action_switch_server), onClick = onSwitchAccount)
     }
     Spacer(Modifier.height(4.dp))
 }

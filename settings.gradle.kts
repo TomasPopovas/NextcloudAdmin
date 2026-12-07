@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NextcloudAdmin"
+rootProject.name = "Orbit"
 include(":app")

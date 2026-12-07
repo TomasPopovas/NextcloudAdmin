@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.groups
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,7 +80,7 @@ fun GroupsScreen(
             item {
                 LargeHeader(
                     title = stringResource(R.string.groups_title),
-                    subtitle = if (state.groups.isNotEmpty()) "Всего: ${state.groups.size}" else null,
+                    subtitle = if (state.groups.isNotEmpty()) L.s(R.string.groups_total, state.groups.size) else null,
                     modifier = Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 6.dp),
                 ) {
                     GlassIconButton(Icons.Rounded.Refresh, stringResource(R.string.action_refresh), onClick = vm::reload)
@@ -92,7 +93,7 @@ fun GroupsScreen(
                 state.loading -> item { GlassSkeletonList() }
                 state.error != null -> item { GlassError(state.error!!, onRetry = vm::reload) }
                 state.visible.isEmpty() -> item {
-                    GlassEmpty("Групп не нашлось", Modifier.padding(top = 24.dp), icon = Icons.Rounded.SearchOff)
+                    GlassEmpty(L.s(R.string.groups_empty), Modifier.padding(top = 24.dp), icon = Icons.Rounded.SearchOff)
                 }
                 else -> items(state.visible, key = { it.id }) { g ->
                     GroupCard(g, selected = g.id == selectedId, onClick = { onOpenGroup(g.id) })
@@ -136,8 +137,8 @@ private fun GroupCard(g: NcGroup, selected: Boolean, onClick: () -> Unit) {
             subtitle = buildString {
                 if (g.displayName != g.id) append(g.id).append(" · ")
                 append(stringResource(R.string.group_members, g.userCount))
-                if (g.isProtected) append(" · защищена")
-                else if (g.disabledCount > 0) append(" · заблок.: ${g.disabledCount}")
+                if (g.isProtected) append(L.s(R.string.group_protected_suffix))
+                else if (g.disabledCount > 0) append(L.s(R.string.groups_disabled_suffix, g.disabledCount))
             },
             leading = { IconBadge(if (g.isProtected) Icons.Rounded.Shield else Icons.Rounded.Groups, if (g.isProtected) Tone.Warning else Tone.Accent) },
             trailing = { Text(g.userCount.toString(), style = MaterialTheme.typography.titleSmall, color = p.text2) },

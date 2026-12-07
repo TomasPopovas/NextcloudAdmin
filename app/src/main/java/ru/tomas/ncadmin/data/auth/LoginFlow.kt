@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data.auth
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -35,9 +37,9 @@ class LoginFlow(private val http: OkHttpClient) {
             .header("Accept", "application/json")
             .build()
         http.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("Сервер не ответил на login/v2 (HTTP ${resp.code})")
+            if (!resp.isSuccessful) throw IOException(L.s(R.string.err_login_start, resp.code))
             val root = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
-            val poll = root["poll"].obj() ?: throw IOException("Неверный ответ login/v2")
+            val poll = root["poll"].obj() ?: throw IOException(L.s(R.string.err_login_bad_response))
             Started(
                 loginUrl = root.strOr("login"),
                 pollEndpoint = poll.strOr("endpoint"),
@@ -56,7 +58,7 @@ class LoginFlow(private val http: OkHttpClient) {
         http.newCall(req).execute().use { resp ->
             when {
                 resp.code == 404 -> null
-                !resp.isSuccessful -> throw IOException("Ошибка опроса login/v2 (HTTP ${resp.code})")
+                !resp.isSuccessful -> throw IOException(L.s(R.string.err_login_poll, resp.code))
                 else -> {
                     val root = json.parseToJsonElement(resp.body?.string().orEmpty()).jsonObject
                     Result(
@@ -76,6 +78,6 @@ class LoginFlow(private val http: OkHttpClient) {
             pollOnce(started)?.let { return it }
             delay(intervalMs)
         }
-        throw IOException("Время ожидания входа истекло")
+        throw IOException(L.s(R.string.err_login_timeout))
     }
 }

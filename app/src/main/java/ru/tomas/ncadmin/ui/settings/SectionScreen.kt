@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ fun SectionScreen(
     onBack: () -> Unit,
 ) {
     val section = remember(sectionId) { SettingsCatalog.byId(sectionId) }
-    if (section == null) { ErrorBox("Неизвестный раздел: $sectionId"); return }
+    if (section == null) { ErrorBox(L.s(R.string.unknown_section, sectionId)); return }
     val vm: SectionViewModel = viewModel(key = "section:$sectionId", factory = ncFactory { c, _ -> SectionViewModel(c, section) })
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -186,7 +187,7 @@ private fun ValueEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(4.dp))
-                Text("По умолчанию: ${spec.default.ifBlank { "(пусто)" }}", style = MaterialTheme.typography.labelSmall)
+                Text(L.s(R.string.default_value, spec.default.ifBlank { L.s(R.string.empty_value) }), style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = {
@@ -197,7 +198,7 @@ private fun ValueEditDialog(
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onReset) { Text("Сбросить") }
+                TextButton(onClick = onReset) { Text(L.s(R.string.action_reset)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },

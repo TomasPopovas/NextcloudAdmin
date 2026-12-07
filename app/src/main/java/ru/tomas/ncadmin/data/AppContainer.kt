@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import android.content.Context
 import okhttp3.OkHttpClient
 import ru.tomas.ncadmin.data.api.CompanionMissingException
@@ -7,6 +9,7 @@ import ru.tomas.ncadmin.data.api.HttpFactory
 import ru.tomas.ncadmin.data.api.MemoryCookieJar
 import ru.tomas.ncadmin.data.api.OcsClient
 import ru.tomas.ncadmin.data.auth.Account
+import ru.tomas.ncadmin.data.demo.DemoServer
 import ru.tomas.ncadmin.data.auth.AccountStore
 import ru.tomas.ncadmin.data.auth.LoginFlow
 import ru.tomas.ncadmin.data.repo.AppConfigRepository
@@ -25,7 +28,9 @@ import ru.tomas.ncadmin.data.repo.UsersRepository
  */
 class Session(val account: Account, baseHttp: OkHttpClient) {
     val cookies = MemoryCookieJar()
-    val http: OkHttpClient = baseHttp.newBuilder().cookieJar(cookies).build()
+    val http: OkHttpClient = baseHttp.newBuilder().cookieJar(cookies)
+        .apply { if (DemoServer.handles(account.serverUrl)) addInterceptor(DemoServer) }
+        .build()
 
     val ocs = OcsClient(http, account.serverUrl, account.loginName, account.appPassword)
     val companion = CompanionRepository(ocs)
@@ -62,7 +67,7 @@ class AppContainer(context: Context) {
             return Session(acc, http).also { cached = it }
         }
 
-    fun requireSession(): Session = session ?: error("Нет активного аккаунта")
+    fun requireSession(): Session = session ?: error(L.s(R.string.err_no_account))
 
     /** Временная сессия для проверки учётных данных до сохранения аккаунта. */
     fun probeSession(account: Account): Session = Session(account, http)

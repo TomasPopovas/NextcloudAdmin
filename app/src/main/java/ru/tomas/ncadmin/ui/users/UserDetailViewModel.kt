@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -74,14 +76,14 @@ class UserDetailViewModel(private val container: AppContainer, private val userI
         }
     }
 
-    fun setField(key: String, value: String, message: String = "Сохранено") = action(message) { users.setField(userId, key, value) }
+    fun setField(key: String, value: String, message: String = L.s(R.string.saved)) = action(message) { users.setField(userId, key, value) }
 
     /** quota: "default", "none" либо строка вида "10 GB" / "1073741824" */
     fun setQuota(value: String) = setField("quota", value)
 
-    fun setPassword(password: String) = action("Пароль изменён", reloadAfter = false) { users.setField(userId, "password", password) }
+    fun setPassword(password: String) = action(L.s(R.string.user_password_changed), reloadAfter = false) { users.setField(userId, "password", password) }
 
-    fun setEnabled(enabled: Boolean) = action(if (enabled) "Пользователь разблокирован" else "Пользователь заблокирован") {
+    fun setEnabled(enabled: Boolean) = action(if (enabled) L.s(R.string.user_enabled_msg) else L.s(R.string.user_disabled_msg)) {
         if (enabled) users.enable(userId) else users.disable(userId)
     }
 
@@ -99,11 +101,11 @@ class UserDetailViewModel(private val container: AppContainer, private val userI
         }
     }
 
-    fun sendWelcome() = action("Письмо отправлено", reloadAfter = false) { users.sendWelcomeMail(userId) }
+    fun sendWelcome() = action(L.s(R.string.mail_sent), reloadAfter = false) { users.sendWelcomeMail(userId) }
 
-    fun addToGroup(groupId: String) = action("Добавлен в $groupId") { users.addToGroup(userId, groupId) }
-    fun removeFromGroup(groupId: String) = action("Удалён из $groupId") { users.removeFromGroup(userId, groupId) }
+    fun addToGroup(groupId: String) = action(L.s(R.string.user_added_to, groupId)) { users.addToGroup(userId, groupId) }
+    fun removeFromGroup(groupId: String) = action(L.s(R.string.user_removed_from, groupId)) { users.removeFromGroup(userId, groupId) }
 
-    fun addSubadmin(groupId: String) = action("Назначен администратором $groupId") { users.addSubadmin(userId, groupId) }
-    fun removeSubadmin(groupId: String) = action("Снят с администрирования $groupId") { users.removeSubadmin(userId, groupId) }
+    fun addSubadmin(groupId: String) = action(L.s(R.string.user_subadmin_added, groupId)) { users.addSubadmin(userId, groupId) }
+    fun removeSubadmin(groupId: String) = action(L.s(R.string.user_subadmin_removed, groupId)) { users.removeSubadmin(userId, groupId) }
 }

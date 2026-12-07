@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.theme
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -527,7 +529,7 @@ fun GlassSearchField(value: String, onValueChange: (String) -> Unit, placeholder
         if (value.isNotEmpty()) {
             Icon(
                 Icons.Rounded.Close,
-                contentDescription = "Очистить",
+                contentDescription = L.s(R.string.action_clear),
                 tint = p.text3,
                 modifier = Modifier.size(28.dp).clip(CircleShape).clickable { onValueChange("") }.padding(4.dp),
             )
@@ -743,13 +745,13 @@ fun GlassError(message: String, onRetry: (() -> Unit)?, modifier: Modifier = Mod
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(Icons.Rounded.WarningAmber, Tone.Danger)
                 Spacer(Modifier.width(14.dp))
-                Text("Не получилось", style = MaterialTheme.typography.titleMedium, color = p.text)
+                Text(L.s(R.string.error_title), style = MaterialTheme.typography.titleMedium, color = p.text)
             }
             Spacer(Modifier.height(10.dp))
             Text(message, style = MaterialTheme.typography.bodyMedium, color = p.text2)
             if (onRetry != null) {
                 Spacer(Modifier.height(16.dp))
-                GlassButton("Повторить", onRetry, kind = ButtonKind.Secondary, icon = Icons.Rounded.Refresh)
+                GlassButton(L.s(R.string.action_retry_short), onRetry, kind = ButtonKind.Secondary, icon = Icons.Rounded.Refresh)
             }
         }
     }

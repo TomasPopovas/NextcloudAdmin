@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.users
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -216,7 +217,7 @@ fun UserDetailScreen(
                     items = user.subadmin,
                     onAdd = { dialog = Dialog.ADD_SUBADMIN },
                     onRemove = { vm.removeSubadmin(it) },
-                    removeConfirmText = { "Снять администрирование группы $it?" },
+                    removeConfirmText = { L.s(R.string.user_subadmin_remove_confirm, it) },
                 )
                 Spacer(Modifier.height(24.dp))
             }

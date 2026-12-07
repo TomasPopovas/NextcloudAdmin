@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.groups
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -57,7 +59,7 @@ class GroupsViewModel(private val container: AppContainer) : ViewModel() {
             _state.update { it.copy(busy = true) }
             try {
                 groups.create(id.trim(), displayName?.trim()?.ifEmpty { null })
-                _messages.send("Группа создана")
+                _messages.send(L.s(R.string.group_created_msg))
                 reload()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

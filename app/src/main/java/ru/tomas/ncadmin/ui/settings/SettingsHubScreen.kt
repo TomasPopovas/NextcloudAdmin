@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -117,14 +119,14 @@ fun SettingsHubScreen(
     ) {
         item {
             LargeHeader(
-                title = "Сервер",
-                subtitle = "Параметры Nextcloud, приложения и config.php",
+                title = L.s(R.string.nav_server),
+                subtitle = L.s(R.string.hub_sub),
                 modifier = Modifier.statusBarsPadding().padding(top = 8.dp),
             )
         }
         item { CompanionCard(state, onRecheck = vm::check, onConfirm = vm::confirmNow) }
         item {
-            GlassSection("Параметры") {
+            GlassSection(L.s(R.string.section_settings)) {
                 SettingsCatalog.sections.forEachIndexed { i, s ->
                     if (i > 0) GlassDivider(inset = 68.dp)
                     GlassListRow(
@@ -138,10 +140,10 @@ fun SettingsHubScreen(
             }
         }
         item {
-            GlassSection("Система") {
+            GlassSection(L.s(R.string.hub_system)) {
                 GlassListRow(
-                    "Приложения",
-                    subtitle = "Включение и выключение приложений Nextcloud",
+                    L.s(R.string.apps_title),
+                    subtitle = L.s(R.string.hub_apps_sub),
                     leading = { IconBadge(Icons.Rounded.Apps) },
                     trailing = chevron,
                     onClick = onOpenApps,
@@ -149,7 +151,7 @@ fun SettingsHubScreen(
                 GlassDivider(inset = 68.dp)
                 GlassListRow(
                     "config.php",
-                    subtitle = "Почта, логирование, сессии и другие системные параметры",
+                    subtitle = L.s(R.string.hub_config_sub),
                     leading = { IconBadge(Icons.Rounded.Code) },
                     trailing = chevron,
                     onClick = onOpenSystem,
@@ -157,10 +159,10 @@ fun SettingsHubScreen(
             }
         }
         item {
-            GlassSection("Подключения") {
+            GlassSection(L.s(R.string.hub_connections)) {
                 GlassListRow(
-                    "Серверы",
-                    subtitle = "Добавить, переключить или удалить сервер",
+                    L.s(R.string.servers_title),
+                    subtitle = L.s(R.string.hub_servers_sub),
                     leading = { IconBadge(Icons.Rounded.Dns) },
                     trailing = chevron,
                     onClick = onServers,
@@ -186,10 +188,10 @@ private fun CompanionCard(state: HubUiState, onRecheck: () -> Unit, onConfirm: (
             Spacer(Modifier.width(14.dp))
             Text(
                 when {
-                    state.checking -> "Проверяю ncadmin_api…"
-                    state.error != null -> "Не удалось проверить"
-                    ok -> "ncadmin_api ${st?.version} установлен"
-                    else -> "ncadmin_api не установлен"
+                    state.checking -> L.s(R.string.companion_checking)
+                    state.error != null -> L.s(R.string.companion_check_failed)
+                    ok -> L.s(R.string.companion_installed, st?.version.orEmpty())
+                    else -> L.s(R.string.companion_missing)
                 },
                 style = MaterialTheme.typography.titleSmall,
                 color = p.text,
@@ -199,17 +201,17 @@ private fun CompanionCard(state: HubUiState, onRecheck: () -> Unit, onConfirm: (
         Text(
             when {
                 state.error != null -> state.error.orEmpty()
-                ok && st?.confirmed == true -> "Сессия подтверждена: запись настроек и управление пользователями доступны."
-                ok -> "Подтверждение пароля запросится автоматически при первой записи."
-                else -> "Без него доступно только чтение: Nextcloud требует подтверждения пароля для любых изменений, а app-пароль его дать не может. Установка: server-app/README.md в репозитории."
+                ok && st?.confirmed == true -> L.s(R.string.companion_confirmed)
+                ok -> L.s(R.string.companion_will_confirm)
+                else -> L.s(R.string.companion_missing_long)
             },
             style = MaterialTheme.typography.bodySmall,
             color = p.text2,
         )
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassButton("Проверить", onClick = onRecheck, kind = ButtonKind.Secondary, loading = state.checking)
-            if (ok && st?.confirmed != true) GlassButton("Подтвердить", onClick = onConfirm, kind = ButtonKind.Ghost)
+            GlassButton(L.s(R.string.action_check), onClick = onRecheck, kind = ButtonKind.Secondary, loading = state.checking)
+            if (ok && st?.confirmed != true) GlassButton(L.s(R.string.action_confirm), onClick = onConfirm, kind = ButtonKind.Ghost)
         }
     }
 }
