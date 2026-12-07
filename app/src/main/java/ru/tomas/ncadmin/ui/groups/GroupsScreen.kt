@@ -136,15 +136,11 @@ private fun GroupCard(g: NcGroup, selected: Boolean, onClick: () -> Unit) {
             subtitle = buildString {
                 if (g.displayName != g.id) append(g.id).append(" · ")
                 append(stringResource(R.string.group_members, g.userCount))
+                if (g.isProtected) append(" · защищена")
+                else if (g.disabledCount > 0) append(" · заблок.: ${g.disabledCount}")
             },
             leading = { IconBadge(if (g.isProtected) Icons.Rounded.Shield else Icons.Rounded.Groups, if (g.isProtected) Tone.Warning else Tone.Accent) },
-            trailing = {
-                Column(horizontalAlignment = Alignment.End) {
-                    if (g.isProtected) StatusPill("защищена", Tone.Warning)
-                    else if (g.disabledCount > 0) StatusPill("заблок.: ${g.disabledCount}", Tone.Neutral)
-                    else Text(g.userCount.toString(), style = MaterialTheme.typography.titleSmall, color = p.text2)
-                }
-            },
+            trailing = { Text(g.userCount.toString(), style = MaterialTheme.typography.titleSmall, color = p.text2) },
         )
     }
 }
