@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
@@ -99,6 +100,7 @@ private fun sectionIcon(id: String): ImageVector = when (id) {
 
 @Composable
 fun SettingsHubScreen(
+    onServers: () -> Unit,
     onOpenSection: (String) -> Unit,
     onOpenSystem: () -> Unit,
     onOpenApps: () -> Unit,
@@ -151,6 +153,17 @@ fun SettingsHubScreen(
                     leading = { IconBadge(Icons.Rounded.Code) },
                     trailing = chevron,
                     onClick = onOpenSystem,
+                )
+            }
+        }
+        item {
+            GlassSection("Подключения") {
+                GlassListRow(
+                    "Серверы",
+                    subtitle = "Добавить, переключить или удалить сервер",
+                    leading = { IconBadge(Icons.Rounded.Dns) },
+                    trailing = chevron,
+                    onClick = onServers,
                 )
             }
         }
