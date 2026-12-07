@@ -316,7 +316,7 @@ private fun StatusCard(state: HomeUiState) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Metric(L.s(R.string.nav_users), state.stats.users?.toString() ?: state.sampled.takeIf { it > 0 }?.toString() ?: "—", Modifier.weight(1f))
             Metric(L.s(R.string.metric_active), state.stats.active24h?.toString() ?: "—", Modifier.weight(1f))
-            Metric(L.s(R.string.metric_free), state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f), icon = Icons.Rounded.Storage)
+            Metric(L.s(R.string.metric_free), state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f))
         }
     }
 }
@@ -337,7 +337,13 @@ private fun Metric(label: String, value: String, modifier: Modifier, icon: Image
                 Icon(icon, null, tint = p.accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
             }
-            Text(value, style = MaterialTheme.typography.titleLarge, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Длинные значения («245.3 GB») уменьшаем, чтобы они не обрезались на узких экранах.
+            val style = when {
+                value.length <= 6 -> MaterialTheme.typography.titleLarge
+                value.length <= 8 -> MaterialTheme.typography.titleMedium
+                else -> MaterialTheme.typography.titleSmall
+            }
+            Text(value, style = style, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -7,6 +7,17 @@ PKG=ru.tomas.ncadmin
 mkdir -p "$OUT"
 
 adb wait-for-device
+# Let the system settle after boot (avoids "launcher isn't responding" dialogs)
+sleep 45
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+# Gesture navigation: on tablets the taskbar then stays hidden
+adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
+if [ "$PREFIX" = "tablet" ]; then
+  # Same 1280x800 dp layout, fewer pixels to render
+  adb shell wm size 1920x1200
+  adb shell wm density 240
+fi
 adb install -r "$APK"
 adb shell cmd locale set-app-locales "$PKG" --locales en-US || true
 
@@ -24,6 +35,8 @@ shot() {
   adb shell am force-stop "$PKG"
   adb shell am start -W -n "$PKG/.MainActivity" --ez orbit.demo true "$@" >/dev/null
   sleep 7
+  adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+  sleep 1
   adb exec-out screencap -p > "$OUT/$PREFIX-$name.png"
   echo "saved $PREFIX-$name.png"
 }

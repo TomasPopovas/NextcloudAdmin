@@ -49,7 +49,7 @@ Orbit is an Android app for Nextcloud administrators. Check how a server is doin
 <img src="docs/screenshots/phone-system.png" width="180" alt="config.php">
 </p>
 <p>
-<img src="docs/screenshots/tablet-users.png" width="420" alt="Tablet: people">&nbsp;
+<img src="docs/screenshots/tablet-user.png" width="420" alt="Tablet: people">&nbsp;
 <img src="docs/screenshots/tablet-overview.png" width="420" alt="Tablet: overview">
 </p>
 
