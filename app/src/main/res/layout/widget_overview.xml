@@ -34,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="NC Admin"
+                android:text="Orbit"
                 android:textColor="#7CC4FF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
