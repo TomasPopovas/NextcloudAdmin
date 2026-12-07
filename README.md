@@ -15,10 +15,10 @@
 
 <br>
 
-<img src="docs/screenshots/phone-overview.png" width="200" alt="Overview">&nbsp;
-<img src="docs/screenshots/phone-users.png" width="200" alt="People">&nbsp;
-<img src="docs/screenshots/phone-user.png" width="200" alt="User profile">&nbsp;
-<img src="docs/screenshots/phone-servers.png" width="200" alt="Servers">
+<img src="docs/screenshots/phone-overview.png" width="185" alt="Overview">&nbsp;
+<img src="docs/screenshots/phone-users.png" width="185" alt="People">&nbsp;
+<img src="docs/screenshots/phone-user.png" width="185" alt="User profile">&nbsp;
+<img src="docs/screenshots/phone-servers.png" width="185" alt="Servers">
 
 </div>
 
