@@ -82,7 +82,7 @@ private val KEY_TITLES = mapOf(
     "mail_domain" to "Домен отправителя",
     "mail_smtpdebug" to "Отладка SMTP в лог",
     "mail_smtptimeout" to "Таймаут SMTP, сек",
-    "maintenance" to "Режим обслуживания (только чтение)",
+    "maintenance" to "Режим обслуживания",
     "maintenance_window_start" to "Начало окна обслуживания (час UTC)",
     "loglevel" to "Уровень логирования (0 debug … 4 fatal)",
     "log_rotate_size" to "Ротация лога, байт (0 — выкл.)",
@@ -222,7 +222,7 @@ fun SystemConfigScreen(
                                 modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
                         }
                         items(items, key = { it.key }) { sv ->
-                            SystemRow(sv, enabled = !state.busy && sv.key != "maintenance",
+                            SystemRow(sv, enabled = !state.busy && !sv.readOnly,
                                 onToggle = { vm.set(sv.key, it.toString()) }, onEdit = { editing = sv })
                             HorizontalDivider()
                         }
@@ -288,6 +288,10 @@ private fun SystemRow(sv: SystemValue, enabled: Boolean, onToggle: (Boolean) -> 
             Column {
                 if (!isBool) Text(displayValue(sv) + if (!sv.isSet) "  (по умолчанию)" else "", maxLines = 3)
                 Text(sv.key, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                if (sv.readOnly) Text(
+                    "Меняется только на сервере (occ)",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error,
+                )
             }
         },
         trailingContent = {
