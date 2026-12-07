@@ -657,7 +657,7 @@ fun LargeHeader(
             if (eyebrow != null) {
                 Text(eyebrow, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp), color = p.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = p.text3, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
@@ -802,43 +802,65 @@ fun FloatingNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit,
     }
 }
 
-/** Боковая стеклянная панель для планшета и раскрытого Fold. */
+/**
+ * Боковая стеклянная панель для планшета и раскрытого Fold.
+ * [compact] — узкая «рельса» (иконка + подпись), чтобы списку и карточке хватило ширины.
+ */
 @Composable
 fun GlassSidebar(
     items: List<NavItem>,
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     header: @Composable ColumnScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     val p = Glass.colors
     Column(
         modifier
-            .width(232.dp)
+            .width(if (compact) 84.dp else 232.dp)
             .fillMaxHeight()
             .glass(RoundedCornerShape(28.dp), GlassLevel.STRONG)
-            .padding(horizontal = 12.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 4.dp),
+        horizontalAlignment = if (compact) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         header()
         items.forEachIndexed { i, item ->
             val active = i == selected
             val bg by animateColorAsState(if (active) p.accentSoft else Color.Transparent, label = "sbbg")
             val fg by animateColorAsState(if (active) p.accentText else p.text2, label = "sbfg")
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .pressable({ onSelect(i) }, scaleDown = 0.97f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(bg)
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(item.icon, contentDescription = null, tint = fg, modifier = Modifier.size(21.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(item.label, style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 1)
+            if (compact) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(62.dp)
+                        .pressable({ onSelect(i) }, scaleDown = 0.94f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(bg),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(item.icon, contentDescription = item.label, tint = fg, modifier = Modifier.size(23.dp))
+                    Spacer(Modifier.height(3.dp))
+                    Text(item.label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold), color = fg, maxLines = 1)
+                }
+            } else {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .pressable({ onSelect(i) }, scaleDown = 0.97f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(bg)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(item.icon, contentDescription = null, tint = fg, modifier = Modifier.size(21.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(item.label, style = MaterialTheme.typography.titleSmall, color = fg, maxLines = 1)
+                }
             }
         }
         Spacer(Modifier.weight(1f))
