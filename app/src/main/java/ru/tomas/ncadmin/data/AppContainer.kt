@@ -45,6 +45,7 @@ class Session(val account: Account, baseHttp: OkHttpClient) {
 
 /** Ручной DI: один экземпляр на процесс, хранится в Application. */
 class AppContainer(context: Context) {
+    val appContext: Context = context.applicationContext
     val http: OkHttpClient = HttpFactory.create()
     val accounts = AccountStore(context.applicationContext)
     val loginFlow = LoginFlow(http)
