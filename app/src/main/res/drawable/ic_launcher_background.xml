@@ -1,8 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Orbit: графитовая подложка с ледяным и перламутровым свечением -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#0E2A47" android:pathData="M0,0h108v108h-108z" />
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
+                <item android:offset="0" android:color="#FF1D2532" />
+                <item android:offset="1" android:color="#FF0B0E13" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="30" android:centerY="24" android:gradientRadius="78">
+                <item android:offset="0" android:color="#8C5AAAFF" />
+                <item android:offset="1" android:color="#005AAAFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="92" android:centerY="98" android:gradientRadius="66">
+                <item android:offset="0" android:color="#739C8CFF" />
+                <item android:offset="1" android:color="#009C8CFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
