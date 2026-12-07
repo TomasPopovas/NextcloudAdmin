@@ -27,11 +27,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import ru.tomas.ncadmin.ui.theme.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import ru.tomas.ncadmin.ui.theme.GlassSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import ru.tomas.ncadmin.ui.theme.GlassTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,9 +69,9 @@ fun SectionScreen(
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { GlassSnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
+            GlassTopBar(
                 title = { Text(section.title) },
                 navigationIcon = { BackButton(onBack) },
                 actions = { IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
@@ -153,7 +154,7 @@ private fun SettingRow(
         },
         trailingContent = {
             if (spec.isSwitch) {
-                Switch(checked = spec.decodeBool(value), onCheckedChange = onToggle, enabled = enabled)
+                GlassSwitch(checked = spec.decodeBool(value), onCheckedChange = onToggle, enabled = enabled)
             }
         },
         modifier = if (spec.isSwitch || !enabled) Modifier else Modifier.clickable(onClick = onEdit),

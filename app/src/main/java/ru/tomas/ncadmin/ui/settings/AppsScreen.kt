@@ -22,10 +22,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import ru.tomas.ncadmin.ui.theme.GlassSnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import ru.tomas.ncadmin.ui.theme.GlassSwitch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import ru.tomas.ncadmin.ui.theme.GlassTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -136,9 +137,9 @@ fun AppsScreen(
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { GlassSnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
+            GlassTopBar(
                 title = { Text("Приложения") },
                 navigationIcon = { BackButton(onBack) },
                 actions = { IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
@@ -172,7 +173,7 @@ fun AppsScreen(
                                 }
                             },
                             trailingContent = {
-                                Switch(
+                                GlassSwitch(
                                     checked = app.enabled,
                                     enabled = !state.busy && !app.isCore,
                                     onCheckedChange = { on -> if (on) vm.toggle(app, true) else pendingDisable = app },
