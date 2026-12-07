@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -120,7 +121,12 @@ fun NcAdminNavHost() {
     val start = remember { if (container.accounts.current != null) Routes.HOME else Routes.LOGIN }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_DP
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val wide = widthDp >= WIDE_DP
+    // Узкая «рельса» вместо полной панели, пока экран уже 1000 dp (раскрытый Fold, планшет в портрете).
+    val rail = widthDp < 1000
+    // «Список + карточка» только если на обе колонки остаётся не меньше ~320 dp.
+    val twoPane = wide && (widthDp - (if (rail) 84 else 232) - 36) >= 640
     val inApp = route != null && route != Routes.LOGIN
     val topIndex = TOP_ROUTES.indexOf(route)
     val section = when {
@@ -132,10 +138,18 @@ fun NcAdminNavHost() {
         else -> -1
     }
     val goTop: (Int) -> Unit = { i ->
-        nav.navigate(TOP_ROUTES[i]) {
-            popUpTo(Routes.HOME) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
+        if (i == 0) {
+            // «Обзор» — корень стека: просто возвращаемся к нему. restoreState здесь вернул бы
+            // сохранённую вкладку, с которой ушли, и переход «не срабатывал».
+            if (!nav.popBackStack(Routes.HOME, inclusive = false)) {
+                nav.navigate(Routes.HOME) { launchSingleTop = true }
+            }
+        } else {
+            nav.navigate(TOP_ROUTES[i]) {
+                popUpTo(Routes.HOME) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
     val switchAccount: () -> Unit = {
@@ -152,19 +166,20 @@ fun NcAdminNavHost() {
                     items = TOP_ITEMS,
                     selected = section,
                     onSelect = goTop,
-                    header = { SidebarHeader(container) },
-                    footer = { SidebarFooter(onSwitchAccount = switchAccount) },
+                    compact = rail,
+                    header = { SidebarHeader(container, compact = rail) },
+                    footer = { SidebarFooter(onSwitchAccount = switchAccount, compact = rail) },
                 )
                 CompositionLocalProvider(LocalBottomReserve provides 16.dp) {
                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                        AppNavHost(nav, start, wide = true, switchAccount = switchAccount)
+                        AppNavHost(nav, start, sidebar = true, twoPane = twoPane, switchAccount = switchAccount)
                     }
                 }
             }
         } else {
             Box(Modifier.fillMaxSize()) {
                 CompositionLocalProvider(LocalBottomReserve provides if (topIndex >= 0) 104.dp else 24.dp) {
-                    AppNavHost(nav, start, wide = false, switchAccount = switchAccount)
+                    AppNavHost(nav, start, sidebar = false, twoPane = false, switchAccount = switchAccount)
                 }
                 AnimatedVisibility(
                     visible = topIndex >= 0,
@@ -180,7 +195,7 @@ fun NcAdminNavHost() {
 }
 
 @Composable
-private fun AppNavHost(nav: NavHostController, start: String, wide: Boolean, switchAccount: () -> Unit) {
+private fun AppNavHost(nav: NavHostController, start: String, sidebar: Boolean, twoPane: Boolean, switchAccount: () -> Unit) {
     NavHost(
         navController = nav,
         startDestination = start,
@@ -204,11 +219,11 @@ private fun AppNavHost(nav: NavHostController, start: String, wide: Boolean, swi
                 onSystem = { nav.navigate(Routes.SETTINGS_SYSTEM) },
                 onOpenUser = { nav.navigate(Routes.userDetail(it)) },
                 onSwitchAccount = switchAccount,
-                showThemeToggle = !wide,
+                showThemeToggle = !sidebar,
             )
         }
         composable(Routes.USERS) {
-            if (wide) {
+            if (twoPane) {
                 UsersTwoPane(onCreateUser = { nav.navigate(Routes.USER_NEW) })
             } else {
                 UsersScreen(
@@ -227,7 +242,7 @@ private fun AppNavHost(nav: NavHostController, start: String, wide: Boolean, swi
             UserDetailScreen(userId = e.arguments?.getString("userId").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable(Routes.GROUPS) {
-            if (wide) {
+            if (twoPane) {
                 GroupsTwoPane(onOpenUser = { nav.navigate(Routes.userDetail(it)) })
             } else {
                 GroupsScreen(onOpenGroup = { nav.navigate(Routes.groupDetail(it)) })
@@ -260,10 +275,10 @@ private fun AppNavHost(nav: NavHostController, start: String, wide: Boolean, swi
 private fun UsersTwoPane(onCreateUser: () -> Unit) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(0.45f).fillMaxHeight()) {
+        Box(Modifier.weight(0.5f).fillMaxHeight()) {
             UsersScreen(onOpenUser = { selected = it }, onCreateUser = onCreateUser, selectedId = selected)
         }
-        DetailPane(Modifier.weight(0.55f)) {
+        DetailPane(Modifier.weight(0.5f)) {
             val id = selected
             if (id == null) {
                 GlassEmpty("Выберите пользователя слева", Modifier.align(Alignment.Center), icon = Icons.Rounded.Person)
@@ -278,10 +293,10 @@ private fun UsersTwoPane(onCreateUser: () -> Unit) {
 private fun GroupsTwoPane(onOpenUser: (String) -> Unit) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(0.45f).fillMaxHeight()) {
+        Box(Modifier.weight(0.5f).fillMaxHeight()) {
             GroupsScreen(onOpenGroup = { selected = it }, selectedId = selected)
         }
-        DetailPane(Modifier.weight(0.55f)) {
+        DetailPane(Modifier.weight(0.5f)) {
             val id = selected
             if (id == null) {
                 GlassEmpty("Выберите группу слева", Modifier.align(Alignment.Center), icon = Icons.Rounded.Groups)
@@ -301,9 +316,18 @@ private fun DetailPane(modifier: Modifier, content: @Composable androidx.compose
 }
 
 @Composable
-private fun SidebarHeader(container: AppContainer) {
+private fun SidebarHeader(container: AppContainer, compact: Boolean) {
     val p = Glass.colors
     val acc = container.accounts.current
+    if (compact) {
+        Box(
+            Modifier.padding(bottom = 10.dp).size(44.dp).glass(RoundedCornerShape(15.dp), GlassLevel.L2),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("NC", style = MaterialTheme.typography.titleSmall, color = p.accent)
+        }
+        return
+    }
     Column(Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 16.dp)) {
         Text(
             acc?.host ?: "",
@@ -317,22 +341,24 @@ private fun SidebarHeader(container: AppContainer) {
 }
 
 @Composable
-private fun SidebarFooter(onSwitchAccount: () -> Unit) {
-    val p = Glass.colors
+private fun SidebarFooter(onSwitchAccount: () -> Unit, compact: Boolean) {
     val theme = LocalThemeState.current
+    val toggle: () -> Unit = { theme.set(if (theme.isDark) ThemeMode.LIGHT else ThemeMode.DARK) }
+    val themeIcon = if (theme.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode
+    if (compact) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassIconButton(themeIcon, "Сменить тему", onClick = toggle)
+            GlassIconButton(Icons.Rounded.SwapHoriz, "Сменить сервер", onClick = onSwitchAccount)
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GlassIconButton(
-            if (theme.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-            "Сменить тему",
-            onClick = { theme.set(if (theme.isDark) ThemeMode.LIGHT else ThemeMode.DARK) },
-        )
+        GlassIconButton(themeIcon, "Сменить тему", onClick = toggle)
         GlassIconButton(Icons.Rounded.SwapHoriz, "Сменить сервер", onClick = onSwitchAccount)
-        Spacer(Modifier.width(2.dp))
-        Text("Тема · сервер", style = MaterialTheme.typography.labelSmall, color = p.text3)
     }
     Spacer(Modifier.height(4.dp))
 }
