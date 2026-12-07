@@ -108,9 +108,10 @@ data class ServerInfo(
     val major: Int,
     val editionName: String,
 ) {
-    val isSupported: Boolean get() = major in SUPPORTED_MAJORS
+    val isSupported: Boolean get() = major >= MIN_MAJOR
 
     companion object {
-        val SUPPORTED_MAJORS = setOf(34, 35)
+        /** Минимальная поддерживаемая major-версия Nextcloud; верхней границы нет. */
+        const val MIN_MAJOR = 33
     }
 }
