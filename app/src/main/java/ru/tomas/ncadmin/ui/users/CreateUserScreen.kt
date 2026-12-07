@@ -19,7 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import ru.tomas.ncadmin.ui.theme.GlassTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,7 +115,7 @@ fun CreateUserScreen(
     LaunchedEffect(s.createdId) { s.createdId?.let(onCreated) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.users_new)) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { GlassTopBar(title = { Text(stringResource(R.string.users_new)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
