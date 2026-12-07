@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.groups
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -74,11 +76,11 @@ class GroupDetailViewModel(private val container: AppContainer, private val grou
         }
     }
 
-    fun rename(displayName: String) = action("Группа переименована") { groups.rename(groupId, displayName.trim()) }
+    fun rename(displayName: String) = action(L.s(R.string.group_renamed)) { groups.rename(groupId, displayName.trim()) }
 
-    fun removeMember(userId: String) = action("Пользователь убран из группы") { users.removeFromGroup(userId, groupId) }
+    fun removeMember(userId: String) = action(L.s(R.string.group_member_removed)) { users.removeFromGroup(userId, groupId) }
 
-    fun addMember(userId: String) = action("Пользователь добавлен") { users.addToGroup(userId, groupId) }
+    fun addMember(userId: String) = action(L.s(R.string.group_member_added)) { users.addToGroup(userId, groupId) }
 
     fun delete() {
         viewModelScope.launch {

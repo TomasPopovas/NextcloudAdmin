@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.login
 
+import ru.tomas.ncadmin.L
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.animation.AnimatedContent
@@ -113,10 +114,10 @@ fun LoginScreen(
             item { FloatingLogo() }
             item {
                 Column {
-                    Text(if (onBack != null) "Новый\nсервер" else "Подключение\nк серверу", style = MaterialTheme.typography.displaySmall, color = p.text)
+                    Text(if (onBack != null) L.s(R.string.login_title_new) else L.s(R.string.login_title_first), style = MaterialTheme.typography.displaySmall, color = p.text)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Вход через браузер по Login Flow v2. Пароль администратора приложение не видит и не хранит.",
+                        L.s(R.string.login_intro),
                         style = MaterialTheme.typography.bodyMedium,
                         color = p.text2,
                     )
@@ -157,9 +158,22 @@ fun LoginScreen(
                     }
                 }
             }
+            if (onBack == null && editable) {
+                item {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        GlassButton(
+                            L.s(R.string.login_demo),
+                            onClick = vm::startDemo,
+                            modifier = Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Ghost,
+                        )
+                        Text(L.s(R.string.login_demo_hint), style = MaterialTheme.typography.labelSmall, color = p.text3)
+                    }
+                }
+            }
             item {
                 Text(
-                    "Поддерживается Nextcloud 33 и новее · только HTTPS",
+                    L.s(R.string.login_footer),
                     style = MaterialTheme.typography.labelSmall,
                     color = p.text3,
                     textAlign = TextAlign.Center,
@@ -196,17 +210,17 @@ private fun WaitingCard(phase: LoginPhase, onReopen: (String) -> Unit, onCancel:
             Spacer(Modifier.padding(start = 14.dp))
             Column {
                 Text(
-                    if (phase is LoginPhase.Verifying) "Проверяю доступ…" else stringResource(R.string.login_waiting),
+                    if (phase is LoginPhase.Verifying) L.s(R.string.login_verifying) else stringResource(R.string.login_waiting),
                     style = MaterialTheme.typography.titleSmall,
                     color = p.text,
                 )
-                Text("Версия сервера, группа admin, ncadmin_api", style = MaterialTheme.typography.bodySmall, color = p.text3)
+                Text(L.s(R.string.login_checks), style = MaterialTheme.typography.bodySmall, color = p.text3)
             }
         }
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (phase is LoginPhase.WaitingBrowser) {
-                GlassButton("Открыть браузер", onClick = { onReopen(phase.loginUrl) }, modifier = Modifier.weight(1f), kind = ButtonKind.Secondary)
+                GlassButton(L.s(R.string.login_open_browser), onClick = { onReopen(phase.loginUrl) }, modifier = Modifier.weight(1f), kind = ButtonKind.Secondary)
             }
             GlassButton(stringResource(R.string.login_cancel), onClick = onCancel, modifier = Modifier.weight(1f), kind = ButtonKind.Ghost)
         }

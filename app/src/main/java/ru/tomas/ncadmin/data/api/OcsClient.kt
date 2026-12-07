@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data.api
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -39,7 +41,7 @@ class OcsException(
 
 /** Companion-приложение ncadmin_api не установлено — запись недоступна. */
 class CompanionMissingException : IOException(
-    "Для изменения настроек нужно установить на сервере приложение ncadmin_api (см. server-app/README.md)"
+    L.s(R.string.err_companion_required)
 )
 
 /**
@@ -114,7 +116,7 @@ class OcsClient(
         form: Map<String, FormValue>?,
     ): JsonElement = withContext(Dispatchers.IO) {
         val urlBuilder = (baseUrl.trimEnd('/') + path).toHttpUrlOrNull()?.newBuilder()
-            ?: throw IOException("Некорректный URL: $baseUrl$path")
+            ?: throw IOException(L.s(R.string.err_bad_url, baseUrl + path))
         urlBuilder.addQueryParameter("format", "json")
         query.forEach { (k, v) -> urlBuilder.addQueryParameter(k, v) }
 
@@ -157,10 +159,10 @@ class OcsClient(
                 val msg = listOf(dataMessage, ocsMessage)
                     .firstOrNull { !it.isNullOrBlank() && it != "OK" }
                     ?: when (resp.code) {
-                        401 -> "Требуется авторизация (неверный app-пароль?)"
-                        403 -> "Недостаточно прав"
-                        404 -> "Не найдено"
-                        503 -> "Сервер в режиме обслуживания"
+                        401 -> L.s(R.string.err_unauthorized)
+                        403 -> L.s(R.string.err_forbidden)
+                        404 -> L.s(R.string.err_not_found)
+                        503 -> L.s(R.string.err_maintenance)
                         else -> "HTTP ${resp.code}"
                     }
                 throw OcsException(resp.code, ocsStatus, msg)

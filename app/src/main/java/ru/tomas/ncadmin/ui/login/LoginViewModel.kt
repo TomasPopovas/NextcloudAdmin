@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.login
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -54,7 +56,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
 
     fun startLogin() {
         val url = normalizeUrl(_state.value.serverUrl) ?: run {
-            _state.update { it.copy(phase = LoginPhase.Error("Некорректный адрес сервера")) }
+            _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_url_msg))) }
             return
         }
         loginJob?.cancel()
@@ -78,12 +80,12 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                 val probe = container.probeSession(candidate)
                 val info: ServerInfo = probe.server.serverInfo()
                 if (!info.isSupported) {
-                    _state.update { it.copy(phase = LoginPhase.Error("Nextcloud ${info.versionString} не поддерживается (нужна 33 или новее)")) }
+                    _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_version_short, info.versionString))) }
                     return@launch
                 }
                 val me = probe.server.currentUser()
                 if ("admin" !in me.groups) {
-                    _state.update { it.copy(phase = LoginPhase.Error("Учётная запись ${me.id} не входит в группу admin")) }
+                    _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_not_admin_short, me.id))) }
                     return@launch
                 }
                 container.accounts.upsert(candidate.copy(displayName = me.displayNameOrId, serverVersion = info.versionString))
@@ -109,6 +111,12 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun removeAccount(id: String) = container.accounts.remove(id)
+
+    /** Демо-режим: встроенный сервер с примером данных, без сети. */
+    fun startDemo() {
+        ru.tomas.ncadmin.LaunchOptions.seedDemo(container)
+        viewModelScope.launch { _events.send(LoginEvent.LoggedIn) }
+    }
 
     private fun normalizeUrl(input: String): String? {
         var s = input.trim().trimEnd('/')

@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.widget
 
+import ru.tomas.ncadmin.L
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -57,7 +58,7 @@ class OverviewWidget : AppWidgetProvider() {
         val pending = goAsync()
         ids.forEach {
             mgr.partiallyUpdateAppWidget(it, RemoteViews(context.packageName, R.layout.widget_overview).apply {
-                setTextViewText(R.id.w_updated, "Обновляю…")
+                setTextViewText(R.id.w_updated, L.s(R.string.widget_updating))
             })
         }
         scope.launch {
@@ -66,7 +67,7 @@ class OverviewWidget : AppWidgetProvider() {
                 val views = if (session == null) {
                     base(context).apply {
                         setTextViewText(R.id.w_host, "Orbit")
-                        setTextViewText(R.id.w_status, "Войдите в приложение")
+                        setTextViewText(R.id.w_status, L.s(R.string.widget_sign_in))
                         setTextColor(R.id.w_dot, MUTED)
                         setTextViewText(R.id.w_alert, "")
                         setTextViewText(R.id.w_updated, "")
@@ -114,10 +115,10 @@ class OverviewWidget : AppWidgetProvider() {
             return fromSnapshot(context, snap).apply {
                 setTextViewText(
                     R.id.w_status,
-                    if (o.companion?.installed == false) "На связи · без ncadmin_api" else "Сервер на связи",
+                    if (o.companion?.installed == false) L.s(R.string.widget_online_no_companion) else L.s(R.string.status_online),
                 )
                 setTextColor(R.id.w_dot, if (o.companion?.installed == false) WARNING else SUCCESS)
-                setTextViewText(R.id.w_updated, "Обновлено " + time(at))
+                setTextViewText(R.id.w_updated, L.s(R.string.widget_updated_prefix) + time(at))
             }
         }
 
@@ -128,14 +129,14 @@ class OverviewWidget : AppWidgetProvider() {
                 setTextViewText(R.id.w_host, host)
             }
             return views.apply {
-                setTextViewText(R.id.w_status, "Нет связи с сервером")
+                setTextViewText(R.id.w_status, L.s(R.string.status_offline))
                 setTextColor(R.id.w_dot, DANGER)
                 setTextViewText(R.id.w_alert, reason)
                 setTextColor(R.id.w_alert, DANGER)
                 setTextViewText(
                     R.id.w_updated,
-                    if (cached != null) "Данные от ${time(cached.at)} · проверено ${time(System.currentTimeMillis())}"
-                    else "Проверено ${time(System.currentTimeMillis())}",
+                    if (cached != null) L.s(R.string.widget_data_from, time(cached.at), time(System.currentTimeMillis()))
+                    else L.s(R.string.widget_checked_at, time(System.currentTimeMillis())),
                 )
             }
         }
@@ -172,15 +173,15 @@ class OverviewWidget : AppWidgetProvider() {
             var t: Throwable? = e
             while (t != null) {
                 when (t) {
-                    is UnknownHostException -> return "Адрес сервера не найден в текущей сети"
+                    is UnknownHostException -> return L.s(R.string.widget_err_dns)
                     is ConnectException, is NoRouteToHostException ->
-                        return "Сервер недоступен из текущей сети. Нужен VPN, или система не даёт виджету выходить в сеть в фоне — откройте приложение"
-                    is SocketTimeoutException, is TimeoutCancellationException -> return "Сервер не ответил вовремя"
-                    is SSLException -> return "Ошибка TLS-сертификата сервера"
+                        return L.s(R.string.widget_err_connect)
+                    is SocketTimeoutException, is TimeoutCancellationException -> return L.s(R.string.widget_err_timeout)
+                    is SSLException -> return L.s(R.string.widget_err_tls)
                 }
                 t = t.cause
             }
-            return e.message?.take(100) ?: "Ошибка соединения"
+            return e.message?.take(100) ?: L.s(R.string.widget_err_generic)
         }
     }
 }
@@ -202,11 +203,11 @@ object WidgetCache {
     fun snapshot(host: String, o: Overview, at: Long): Snapshot {
         val alert = when {
             o.quotaAlerts.isNotEmpty() -> {
-                val more = if (o.quotaAlerts.size > 1) " и ещё ${o.quotaAlerts.size - 1}" else ""
-                "Квота заполнена: ${o.quotaAlerts.first().id}$more"
+                val more = if (o.quotaAlerts.size > 1) L.s(R.string.widget_and_more, o.quotaAlerts.size - 1) else ""
+                L.s(R.string.widget_quota_full, o.quotaAlerts.first().id) + more
             }
-            o.disabled > 0 -> "Заблокировано учётных записей: ${o.disabled}"
-            else -> "Предупреждений нет"
+            o.disabled > 0 -> L.s(R.string.widget_disabled_accounts, o.disabled)
+            else -> L.s(R.string.widget_no_alerts)
         }
         return Snapshot(
             host = host,

@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.home
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -160,7 +162,7 @@ fun HomeScreen(
     ) {
         item {
             LargeHeader(
-                title = "Обзор",
+                title = L.s(R.string.nav_overview),
                 eyebrow = state.host,
                 subtitle = listOfNotNull(
                     state.version.takeIf { it.isNotBlank() }?.let { "Nextcloud $it" },
@@ -171,12 +173,12 @@ fun HomeScreen(
                 if (showThemeToggle) {
                     GlassIconButton(
                         if (theme.isDark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        "Сменить тему",
+                        L.s(R.string.action_toggle_theme),
                         onClick = { theme.set(if (theme.isDark) ThemeMode.LIGHT else ThemeMode.DARK) },
                     )
-                    GlassIconButton(Icons.Rounded.SwapHoriz, "Сменить сервер", onClick = onSwitchAccount)
+                    GlassIconButton(Icons.Rounded.SwapHoriz, L.s(R.string.action_switch_server), onClick = onSwitchAccount)
                 }
-                GlassIconButton(Icons.Rounded.Refresh, "Обновить", onClick = vm::load)
+                GlassIconButton(Icons.Rounded.Refresh, L.s(R.string.action_refresh_short), onClick = vm::load)
             }
         }
 
@@ -187,8 +189,8 @@ fun HomeScreen(
         val attention = buildList<@Composable () -> Unit> {
             if (!state.loading && state.companion?.installed == false) add {
                 GlassListRow(
-                    "ncadmin_api не установлен",
-                    subtitle = "Без него настройки и пользователи доступны только для чтения",
+                    L.s(R.string.companion_missing),
+                    subtitle = L.s(R.string.companion_missing_short),
                     leading = { IconBadge(Icons.Rounded.WarningAmber, Tone.Warning) },
                     trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = p.text3) },
                     onClick = onSettings,
@@ -198,7 +200,7 @@ fun HomeScreen(
                 add {
                     GlassListRow(
                         u.displayNameOrId,
-                        subtitle = "${u.id} · квота ${formatBytes(u.quota.used)} из ${formatBytes(u.quota.quota)}",
+                        subtitle = L.s(R.string.home_quota_line, u.id, formatBytes(u.quota.used), formatBytes(u.quota.quota)),
                         leading = { Avatar(u.displayNameOrId, u.id, size = 40.dp) },
                         trailing = { StatusPill("${(u.quota.relative ?: 0.0).toInt()} %", Tone.Danger) },
                         onClick = { onOpenUser(u.id) },
@@ -207,8 +209,8 @@ fun HomeScreen(
             }
             if (state.disabled > 0) add {
                 GlassListRow(
-                    "Заблокированные учётные записи",
-                    subtitle = "${state.disabled} из первых ${state.sampled}",
+                    L.s(R.string.home_disabled_accounts),
+                    subtitle = L.s(R.string.home_disabled_of, state.disabled, state.sampled),
                     leading = { IconBadge(Icons.Rounded.Block, Tone.Neutral) },
                     trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = p.text3) },
                     onClick = onUsers,
@@ -218,7 +220,7 @@ fun HomeScreen(
         if (attention.isNotEmpty()) {
             item {
                 Reveal(shown, 1) {
-                    GlassSection("Требует внимания") {
+                    GlassSection(L.s(R.string.home_attention)) {
                         attention.forEachIndexed { i, row ->
                             if (i > 0) GlassDivider(inset = 70.dp)
                             row()
@@ -230,18 +232,18 @@ fun HomeScreen(
 
         item {
             Text(
-                "Разделы",
+                L.s(R.string.home_sections),
                 style = MaterialTheme.typography.labelMedium,
                 color = p.text3,
                 modifier = Modifier.padding(start = 6.dp, top = 4.dp),
             )
         }
         val tiles = listOf(
-            Tile("Пользователи", state.stats.users?.let { "$it в системе" } ?: "поиск, квоты, доступ", Icons.Rounded.People, onUsers),
-            Tile("Группы", state.groups?.let { "$it групп" } ?: "состав и субадмины", Icons.Rounded.Groups, onGroups),
-            Tile("Приложения", "включение и выключение", Icons.Rounded.Apps, onApps),
-            Tile("config.php", "через ncadmin_api", Icons.Rounded.Code, onSystem),
-            Tile("Параметры", "общий доступ, почта, пароли", Icons.Rounded.Tune, onSettings),
+            Tile(L.s(R.string.nav_users), state.stats.users?.let { L.s(R.string.tile_users_count, it) } ?: L.s(R.string.tile_users_sub), Icons.Rounded.People, onUsers),
+            Tile(L.s(R.string.nav_groups), state.groups?.let { L.s(R.string.tile_groups_count, it) } ?: L.s(R.string.tile_groups_sub), Icons.Rounded.Groups, onGroups),
+            Tile(L.s(R.string.apps_title), L.s(R.string.tile_apps_sub), Icons.Rounded.Apps, onApps),
+            Tile("config.php", L.s(R.string.tile_config_sub), Icons.Rounded.Code, onSystem),
+            Tile(L.s(R.string.section_settings), L.s(R.string.tile_settings_sub), Icons.Rounded.Tune, onSettings),
         )
         tiles.chunked(columns).forEachIndexed { rowIndex, row ->
             item {
@@ -291,9 +293,9 @@ private fun StatusCard(state: HomeUiState) {
             Spacer(Modifier.width(10.dp))
             Text(
                 when {
-                    state.loading -> "Проверяю сервер…"
-                    ok -> "Сервер на связи"
-                    else -> "Нет связи с сервером"
+                    state.loading -> L.s(R.string.status_checking)
+                    ok -> L.s(R.string.status_online)
+                    else -> L.s(R.string.status_offline)
                 },
                 style = MaterialTheme.typography.titleSmall,
                 color = p.text,
@@ -303,7 +305,7 @@ private fun StatusCard(state: HomeUiState) {
             when {
                 c == null -> {}
                 c.installed -> StatusPill("ncadmin_api ${c.version}", Tone.Accent)
-                else -> StatusPill("без ncadmin_api", Tone.Warning)
+                else -> StatusPill(L.s(R.string.pill_no_companion), Tone.Warning)
             }
         }
         if (!ok) {
@@ -312,9 +314,9 @@ private fun StatusCard(state: HomeUiState) {
         }
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Metric("Пользователи", state.stats.users?.toString() ?: state.sampled.takeIf { it > 0 }?.toString() ?: "—", Modifier.weight(1f))
-            Metric("Активны за сутки", state.stats.active24h?.toString() ?: "—", Modifier.weight(1f))
-            Metric("Свободно", state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f), icon = Icons.Rounded.Storage)
+            Metric(L.s(R.string.nav_users), state.stats.users?.toString() ?: state.sampled.takeIf { it > 0 }?.toString() ?: "—", Modifier.weight(1f))
+            Metric(L.s(R.string.metric_active), state.stats.active24h?.toString() ?: "—", Modifier.weight(1f))
+            Metric(L.s(R.string.metric_free), state.stats.freeBytes?.let { formatBytes(it) } ?: "—", Modifier.weight(1f), icon = Icons.Rounded.Storage)
         }
     }
 }

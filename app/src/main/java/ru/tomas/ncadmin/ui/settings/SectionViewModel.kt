@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.R
+import ru.tomas.ncadmin.L
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -67,7 +69,7 @@ class SectionViewModel(private val container: AppContainer, section: SettingsSec
                 session.appConfig.set(spec.app, spec.key, value)
                 if (_state.value.section.bumpCacheBuster) bumpCacheBuster()
                 _state.update { it.copy(values = it.values + (spec.id to value)) }
-                _messages.send("Сохранено: ${spec.title}")
+                _messages.send(L.s(R.string.saved_item, spec.title))
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 _messages.send(e.userMessage())
@@ -89,7 +91,7 @@ class SectionViewModel(private val container: AppContainer, section: SettingsSec
             try {
                 session.appConfig.delete(spec.app, spec.key)
                 _state.update { it.copy(values = it.values + (spec.id to spec.default)) }
-                _messages.send("Сброшено: ${spec.title}")
+                _messages.send(L.s(R.string.reset_item, spec.title))
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 _messages.send(e.userMessage())

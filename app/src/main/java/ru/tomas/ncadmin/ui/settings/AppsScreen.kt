@@ -1,5 +1,6 @@
 package ru.tomas.ncadmin.ui.settings
 
+import ru.tomas.ncadmin.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -113,7 +114,7 @@ class AppsViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 if (enable) apps.enable(app.id) else apps.disable(app.id)
                 state.update { s -> s.copy(apps = s.apps.map { if (it.id == app.id) it.copy(enabled = enable) else it }) }
-                _messages.send(if (enable) "Включено: ${app.name}" else "Выключено: ${app.name}")
+                _messages.send(if (enable) L.s(R.string.apps_enabled_msg, app.name) else L.s(R.string.apps_disabled_msg, app.name))
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 _messages.send(e.userMessage())
@@ -140,7 +141,7 @@ fun AppsScreen(
         snackbarHost = { GlassSnackbarHost(snackbar) },
         topBar = {
             GlassTopBar(
-                title = { Text("Приложения") },
+                title = { Text(L.s(R.string.apps_title)) },
                 navigationIcon = { BackButton(onBack) },
                 actions = { IconButton(onClick = vm::load) { Icon(Icons.Default.Refresh, stringResource(R.string.action_refresh)) } },
             )
@@ -153,9 +154,9 @@ fun AppsScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = state.filter == AppsFilter.ALL, onClick = { vm.setFilter(AppsFilter.ALL) }, label = { Text("Все") })
-                FilterChip(selected = state.filter == AppsFilter.ENABLED, onClick = { vm.setFilter(AppsFilter.ENABLED) }, label = { Text("Включённые") })
-                FilterChip(selected = state.filter == AppsFilter.DISABLED, onClick = { vm.setFilter(AppsFilter.DISABLED) }, label = { Text("Выключенные") })
+                FilterChip(selected = state.filter == AppsFilter.ALL, onClick = { vm.setFilter(AppsFilter.ALL) }, label = { Text(L.s(R.string.filter_all)) })
+                FilterChip(selected = state.filter == AppsFilter.ENABLED, onClick = { vm.setFilter(AppsFilter.ENABLED) }, label = { Text(L.s(R.string.apps_filter_enabled)) })
+                FilterChip(selected = state.filter == AppsFilter.DISABLED, onClick = { vm.setFilter(AppsFilter.DISABLED) }, label = { Text(L.s(R.string.apps_filter_disabled)) })
             }
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             when {
@@ -190,8 +191,8 @@ fun AppsScreen(
 
     pendingDisable?.let { app ->
         ConfirmDialog(
-            title = "Выключить приложение",
-            text = "Выключить ${app.name} (${app.id})? Данные приложения не удаляются.",
+            title = L.s(R.string.apps_disable_title),
+            text = L.s(R.string.apps_disable_confirm, app.name, app.id),
             destructive = true,
             onConfirm = { vm.toggle(app, false) },
             onDismiss = { pendingDisable = null },

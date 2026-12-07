@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.ui.servers
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -136,14 +138,14 @@ fun ServersScreen(
                     }
                     OrbitMark(Modifier.size(44.dp))
                     Spacer(Modifier.weight(1f))
-                    GlassIconButton(Icons.Rounded.Refresh, "Проверить связь", onClick = vm::check)
+                    GlassIconButton(Icons.Rounded.Refresh, L.s(R.string.servers_check), onClick = vm::check)
                 }
             }
             item {
                 LargeHeader(
-                    title = "Серверы",
+                    title = L.s(R.string.servers_title),
                     eyebrow = "Orbit",
-                    subtitle = "Выберите сервер для работы или добавьте новый",
+                    subtitle = L.s(R.string.servers_sub),
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
@@ -179,9 +181,9 @@ fun ServersScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 StatusPill(
                                     when (reach) {
-                                        Reach.CHECKING -> "проверяю"
-                                        Reach.ONLINE -> if (current) "текущий" else "на связи"
-                                        Reach.OFFLINE -> "нет связи"
+                                        Reach.CHECKING -> L.s(R.string.reach_checking)
+                                        Reach.ONLINE -> if (current) L.s(R.string.reach_current) else L.s(R.string.reach_online)
+                                        Reach.OFFLINE -> L.s(R.string.reach_offline)
                                     },
                                     when (reach) {
                                         Reach.ONLINE -> if (current) Tone.Accent else Tone.Success
@@ -192,7 +194,7 @@ fun ServersScreen(
                                 Spacer(Modifier.width(8.dp))
                                 GlassIconButton(
                                     Icons.Rounded.DeleteOutline,
-                                    "Удалить сервер ${acc.host}",
+                                    L.s(R.string.servers_remove_cd, acc.host),
                                     onClick = { toRemove = acc },
                                     size = 36.dp,
                                     tint = p.text3,
@@ -204,7 +206,7 @@ fun ServersScreen(
             }
             item {
                 GlassButton(
-                    "Добавить сервер",
+                    L.s(R.string.servers_add),
                     onClick = onAdd,
                     icon = Icons.Rounded.Add,
                     kind = if (state.accounts.isEmpty()) ButtonKind.Primary else ButtonKind.Secondary,
@@ -213,7 +215,7 @@ fun ServersScreen(
             }
             item {
                 Text(
-                    "Пароли серверов хранятся только на этом устройстве, в зашифрованном виде",
+                    L.s(R.string.servers_footer),
                     style = MaterialTheme.typography.labelSmall,
                     color = p.text3,
                     textAlign = TextAlign.Center,
@@ -226,9 +228,9 @@ fun ServersScreen(
 
     toRemove?.let { acc ->
         ConfirmDialog(
-            title = "Удалить сервер?",
-            text = "${acc.host} пропадёт из списка, app-пароль будет удалён с устройства. На сервере его можно отозвать в «Личные настройки → Безопасность».",
-            confirmLabel = "Удалить",
+            title = L.s(R.string.servers_remove_title),
+            text = L.s(R.string.servers_remove_text, acc.host),
+            confirmLabel = L.s(R.string.action_delete_short),
             destructive = true,
             onConfirm = { if (vm.remove(acc.id)) onEmpty() },
             onDismiss = { toRemove = null },

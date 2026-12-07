@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data.repo
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.api.NcUser
 import ru.tomas.ncadmin.data.api.OcsClient
 import ru.tomas.ncadmin.data.api.multi
@@ -36,7 +38,7 @@ class UsersRepository(private val ocs: OcsClient) {
     }
 
     suspend fun get(userId: String): NcUser {
-        val data = ocs.get("$base/${enc(userId)}").obj() ?: error("Пользователь не найден")
+        val data = ocs.get("$base/${enc(userId)}").obj() ?: error(L.s(R.string.err_user_not_found))
         return NcUser.parse(data)
     }
 

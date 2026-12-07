@@ -24,7 +24,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val prefs = getSharedPreferences("ui", MODE_PRIVATE)
-        val saved = runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
+        LaunchOptions.read(intent, (application as NcAdminApp).container)
+        val forced = LaunchOptions.theme?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
+        val saved = forced
+            ?: runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM)
         setContent {
             var mode by remember { mutableStateOf(saved) }
             val systemDark = isSystemInDarkTheme()

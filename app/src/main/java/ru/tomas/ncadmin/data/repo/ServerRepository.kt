@@ -1,5 +1,7 @@
 package ru.tomas.ncadmin.data.repo
 
+import ru.tomas.ncadmin.L
+import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.api.NcUser
 import ru.tomas.ncadmin.data.api.OcsClient
 import ru.tomas.ncadmin.data.api.ServerInfo
@@ -31,7 +33,7 @@ class ServerRepository(private val ocs: OcsClient) {
 
     /** GET /ocs/v2.php/cloud/user — текущий пользователь (для проверки членства в admin). */
     suspend fun currentUser(): NcUser {
-        val data = ocs.get("/ocs/v2.php/cloud/user").obj() ?: error("Пустой ответ cloud/user")
+        val data = ocs.get("/ocs/v2.php/cloud/user").obj() ?: error(L.s(R.string.err_empty_user))
         return NcUser.parse(data)
     }
 
