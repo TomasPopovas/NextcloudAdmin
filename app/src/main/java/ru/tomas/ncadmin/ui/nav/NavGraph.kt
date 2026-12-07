@@ -67,6 +67,8 @@ import ru.tomas.ncadmin.ui.settings.AppsScreen
 import ru.tomas.ncadmin.ui.settings.SectionScreen
 import ru.tomas.ncadmin.ui.settings.SettingsHubScreen
 import ru.tomas.ncadmin.ui.settings.SystemConfigScreen
+import ru.tomas.ncadmin.ui.servers.ServersScreen
+import ru.tomas.ncadmin.ui.theme.OrbitMark
 import ru.tomas.ncadmin.ui.theme.FloatingNavBar
 import ru.tomas.ncadmin.ui.theme.Glass
 import ru.tomas.ncadmin.ui.theme.GlassBackground
@@ -85,6 +87,8 @@ import ru.tomas.ncadmin.ui.users.UsersScreen
 
 object Routes {
     const val LOGIN = "login"
+    const val LOGIN_ADD = "login/add"
+    const val SERVERS = "servers"
     const val HOME = "home"
     const val USERS = "users"
     const val USER_NEW = "users/new"
@@ -118,7 +122,18 @@ fun NcAdminNavHost() {
     val nav = rememberNavController()
     val context = LocalContext.current
     val container = remember { (context.applicationContext as NcAdminApp).container }
-    val start = remember { if (container.accounts.current != null) Routes.HOME else Routes.LOGIN }
+    // Нет серверов — вход; один — сразу «Обзор»; несколько — выбор сервера.
+    val start = remember {
+        val list = container.accounts.accounts.value
+        when {
+            list.isEmpty() -> Routes.LOGIN
+            list.size == 1 -> {
+                if (container.accounts.current == null) container.accounts.setCurrent(list.first().id)
+                Routes.HOME
+            }
+            else -> Routes.SERVERS
+        }
+    }
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     val widthDp = LocalConfiguration.current.screenWidthDp
@@ -127,10 +142,10 @@ fun NcAdminNavHost() {
     val rail = widthDp < 1000
     // «Список + карточка» только если на обе колонки остаётся не меньше ~320 dp.
     val twoPane = wide && (widthDp - (if (rail) 84 else 232) - 36) >= 640
-    val inApp = route != null && route != Routes.LOGIN
+    val inApp = route != null && route !in setOf(Routes.LOGIN, Routes.LOGIN_ADD, Routes.SERVERS)
     val topIndex = TOP_ROUTES.indexOf(route)
     val section = when {
-        route == null || route == Routes.LOGIN -> -1
+        route == null || !inApp -> -1
         route == Routes.HOME -> 0
         route.startsWith("users") -> 1
         route.startsWith("groups") -> 2
@@ -153,7 +168,7 @@ fun NcAdminNavHost() {
         }
     }
     val switchAccount: () -> Unit = {
-        nav.navigate(Routes.LOGIN) { popUpTo(nav.graph.id) { inclusive = true } }
+        nav.navigate(Routes.SERVERS) { launchSingleTop = true }
     }
 
     GlassBackground {
@@ -207,8 +222,24 @@ private fun AppNavHost(nav: NavHostController, start: String, sidebar: Boolean, 
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(onLoggedIn = {
-                nav.navigate(Routes.HOME) { popUpTo(Routes.LOGIN) { inclusive = true } }
+                nav.navigate(Routes.HOME) { popUpTo(nav.graph.id) { inclusive = true } }
             })
+        }
+        composable(Routes.LOGIN_ADD) {
+            LoginScreen(
+                onLoggedIn = { nav.navigate(Routes.HOME) { popUpTo(nav.graph.id) { inclusive = true } } },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable(Routes.SERVERS) {
+            val canGoBack = remember { nav.previousBackStackEntry != null }
+            val back: (() -> Unit)? = if (canGoBack) { { nav.popBackStack(); Unit } } else null
+            ServersScreen(
+                onOpen = { nav.navigate(Routes.HOME) { popUpTo(nav.graph.id) { inclusive = true } } },
+                onAdd = { nav.navigate(Routes.LOGIN_ADD) },
+                onEmpty = { nav.navigate(Routes.LOGIN) { popUpTo(nav.graph.id) { inclusive = true } } },
+                onBack = back,
+            )
         }
         composable(Routes.HOME) {
             HomeScreen(
@@ -257,6 +288,7 @@ private fun AppNavHost(nav: NavHostController, start: String, sidebar: Boolean, 
         }
         composable(Routes.SETTINGS) {
             SettingsHubScreen(
+                onServers = switchAccount,
                 onOpenSection = { nav.navigate(Routes.section(it)) },
                 onOpenSystem = { nav.navigate(Routes.SETTINGS_SYSTEM) },
                 onOpenApps = { nav.navigate(Routes.SETTINGS_APPS) },
@@ -321,10 +353,10 @@ private fun SidebarHeader(container: AppContainer, compact: Boolean) {
     val acc = container.accounts.current
     if (compact) {
         Box(
-            Modifier.padding(bottom = 10.dp).size(44.dp).glass(RoundedCornerShape(15.dp), GlassLevel.L2),
+            Modifier.padding(bottom = 10.dp).size(48.dp).glass(RoundedCornerShape(16.dp), GlassLevel.L2),
             contentAlignment = Alignment.Center,
         ) {
-            Text("NC", style = MaterialTheme.typography.titleSmall, color = p.accent)
+            OrbitMark(Modifier.size(38.dp))
         }
         return
     }
@@ -336,7 +368,11 @@ private fun SidebarHeader(container: AppContainer, compact: Boolean) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text("NC Admin", style = MaterialTheme.typography.titleLarge, color = p.text)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OrbitMark(Modifier.size(30.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Orbit", style = MaterialTheme.typography.titleLarge, color = p.text)
+        }
     }
 }
 
