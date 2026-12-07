@@ -125,7 +125,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                         sampled = o.sampled,
                     )
                 }
-                OverviewWidget.requestUpdate(container.appContext)
+                acc?.host?.let { OverviewWidget.pushFromApp(container.appContext, it, o) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 state.update { it.copy(loading = false, error = e.userMessage()) }
