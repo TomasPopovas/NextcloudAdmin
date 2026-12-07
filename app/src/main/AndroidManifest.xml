@@ -36,7 +36,7 @@
         <receiver
             android:name=".widget.OverviewWidget"
             android:exported="true"
-            android:label="NC Admin · обзор">
+            android:label="Orbit · обзор сервера">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
