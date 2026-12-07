@@ -65,7 +65,7 @@ class OverviewWidget : AppWidgetProvider() {
                 val session = app.container.session
                 val views = if (session == null) {
                     base(context).apply {
-                        setTextViewText(R.id.w_host, "NC Admin")
+                        setTextViewText(R.id.w_host, "Orbit")
                         setTextViewText(R.id.w_status, "Войдите в приложение")
                         setTextColor(R.id.w_dot, MUTED)
                         setTextViewText(R.id.w_alert, "")
