@@ -56,16 +56,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.tomas.ncadmin.data.AppContainer
 import ru.tomas.ncadmin.data.api.NcUser
-import ru.tomas.ncadmin.data.api.int
-import ru.tomas.ncadmin.data.api.long
-import ru.tomas.ncadmin.data.api.obj
 import ru.tomas.ncadmin.data.repo.CompanionStatus
+import ru.tomas.ncadmin.data.repo.ServerStats
+import ru.tomas.ncadmin.data.repo.loadOverview
+import ru.tomas.ncadmin.widget.OverviewWidget
 import ru.tomas.ncadmin.ui.common.formatBytes
 import ru.tomas.ncadmin.ui.common.ncFactory
 import ru.tomas.ncadmin.ui.common.userMessage
@@ -83,14 +82,6 @@ import ru.tomas.ncadmin.ui.theme.LocalThemeState
 import ru.tomas.ncadmin.ui.theme.StatusPill
 import ru.tomas.ncadmin.ui.theme.ThemeMode
 import ru.tomas.ncadmin.ui.theme.Tone
-
-/** Сводка с serverinfo; любое поле может отсутствовать (приложение serverinfo выключено). */
-data class ServerStats(
-    val users: Int? = null,
-    val files: Long? = null,
-    val active24h: Int? = null,
-    val freeBytes: Long? = null,
-)
 
 data class HomeUiState(
     val loading: Boolean = true,
@@ -122,43 +113,24 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         }
         viewModelScope.launch {
             try {
-                val s = container.requireSession()
-                val companion = async { runCatching { s.companion.status() }.getOrNull() }
-                val stats = async { runCatching { loadStats(s.ocs) }.getOrDefault(ServerStats()) }
-                val groups = async { runCatching { s.groups.list().size }.getOrNull() }
-                val users = s.users.list(limit = 200)
-                val alerts = users
-                    .filter { u -> (u.quota.relative ?: 0.0) >= 95.0 && !u.quota.isUnlimited }
-                    .sortedByDescending { it.quota.relative ?: 0.0 }
+                val o = container.requireSession().loadOverview()
                 state.update {
                     it.copy(
                         loading = false,
-                        companion = companion.await(),
-                        stats = stats.await(),
-                        groups = groups.await(),
-                        quotaAlerts = alerts,
-                        disabled = users.count { u -> !u.enabled },
-                        sampled = users.size,
+                        companion = o.companion,
+                        stats = o.stats,
+                        groups = o.groups,
+                        quotaAlerts = o.quotaAlerts,
+                        disabled = o.disabled,
+                        sampled = o.sampled,
                     )
                 }
+                OverviewWidget.requestUpdate(container.appContext)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 state.update { it.copy(loading = false, error = e.userMessage()) }
             }
         }
-    }
-
-    private suspend fun loadStats(ocs: ru.tomas.ncadmin.data.api.OcsClient): ServerStats {
-        val d = ocs.get("/ocs/v2.php/apps/serverinfo/api/v1/info").obj() ?: return ServerStats()
-        val nc = d["nextcloud"].obj()
-        val storage = nc?.get("storage").obj()
-        val system = nc?.get("system").obj()
-        return ServerStats(
-            users = storage?.int("num_users"),
-            files = storage?.long("num_files"),
-            active24h = d["activeUsers"].obj()?.int("last24hours"),
-            freeBytes = system?.long("freespace"),
-        )
     }
 }
 
