@@ -77,6 +77,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -865,5 +868,49 @@ fun GlassSidebar(
         }
         Spacer(Modifier.weight(1f))
         footer()
+    }
+}
+
+// ───────────────────────── Знак Orbit ─────────────────────────
+
+private val OrbitIce = listOf(Color(0xFFCFE8FF), Color(0xFF7CC4FF), Color(0xFF9C8CFF))
+
+/**
+ * Знак приложения: стеклянная сфера на наклонной орбите со спутником.
+ * [satellite] — угол спутника на орбите в радианах (для анимации); по умолчанию — как на иконке.
+ */
+@Composable
+fun OrbitMark(modifier: Modifier = Modifier, satellite: Float? = null) {
+    Canvas(modifier) {
+        val s = size.minDimension / 100f
+        val ox = (size.width - 100f * s) / 2f
+        val oy = (size.height - 100f * s) / 2f
+        fun pt(x: Float, y: Float) = Offset(ox + x * s, oy + y * s)
+        val ice = Brush.linearGradient(OrbitIce, start = pt(10f, 10f), end = pt(90f, 90f))
+        val center = pt(50f, 52f)
+        rotate(-18f, pivot = center) {
+            drawOval(brush = ice, topLeft = pt(15f, 39f), size = Size(70f * s, 26f * s), style = Stroke(width = 3.4f * s))
+            if (satellite != null) {
+                val sx = 50f + 35f * kotlin.math.cos(satellite)
+                val sy = 52f + 13f * kotlin.math.sin(satellite)
+                drawCircle(Color(0xFFCFE8FF), radius = 5.5f * s, center = pt(sx, sy))
+            }
+        }
+        drawCircle(
+            brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.08f)), startY = oy + 36f * s, endY = oy + 68f * s),
+            radius = 16f * s,
+            center = center,
+        )
+        drawCircle(brush = ice, radius = 16f * s, center = center, style = Stroke(width = 3.4f * s))
+        drawArc(
+            color = Color.White.copy(alpha = 0.75f),
+            startAngle = 200f,
+            sweepAngle = 55f,
+            useCenter = false,
+            topLeft = pt(39f, 41f),
+            size = Size(22f * s, 22f * s),
+            style = Stroke(width = 2.4f * s, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+        )
+        if (satellite == null) drawCircle(Color(0xFFCFE8FF), radius = 5.5f * s, center = pt(81.9f, 39.1f))
     }
 }
