@@ -11,6 +11,7 @@ import android.widget.RemoteViews
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import ru.tomas.ncadmin.MainActivity
@@ -19,13 +20,24 @@ import ru.tomas.ncadmin.R
 import ru.tomas.ncadmin.data.repo.Overview
 import ru.tomas.ncadmin.data.repo.loadOverview
 import ru.tomas.ncadmin.ui.common.formatBytes
+import java.net.ConnectException
+import java.net.NoRouteToHostException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.text.DateFormat
 import java.util.Date
+import javax.net.ssl.SSLException
 
 /**
  * Виджет «Обзор сервера» для домашнего экрана: состояние, пользователи, активность,
- * свободное место и самое важное предупреждение. Обновляется раз в 30 минут,
- * по кнопке и каждый раз, когда в приложении открывается «Обзор».
+ * свободное место и самое важное предупреждение.
+ *
+ * Источники данных:
+ *  - приложение: каждый раз, когда открывается «Обзор», готовые данные сразу кладутся в виджет
+ *    (без отдельного запроса — так виджет обновляется даже там, где системе не нравится
+ *    сеть в фоне);
+ *  - сам виджет: раз в 30 минут и по кнопке ↻.
+ * При ошибке показываются последние успешные данные с пометкой времени.
  */
 class OverviewWidget : AppWidgetProvider() {
 
@@ -35,10 +47,7 @@ class OverviewWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == ACTION_REFRESH) {
-            val mgr = AppWidgetManager.getInstance(context)
-            refresh(context, mgr.getAppWidgetIds(ComponentName(context, OverviewWidget::class.java)))
-        }
+        if (intent.action == ACTION_REFRESH) refresh(context, widgetIds(context))
     }
 
     private fun refresh(context: Context, ids: IntArray) {
@@ -46,9 +55,11 @@ class OverviewWidget : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         val app = context.applicationContext as NcAdminApp
         val pending = goAsync()
-        ids.forEach { mgr.partiallyUpdateAppWidget(it, RemoteViews(context.packageName, R.layout.widget_overview).apply {
-            setTextViewText(R.id.w_updated, "Обновляю…")
-        }) }
+        ids.forEach {
+            mgr.partiallyUpdateAppWidget(it, RemoteViews(context.packageName, R.layout.widget_overview).apply {
+                setTextViewText(R.id.w_updated, "Обновляю…")
+            })
+        }
         scope.launch {
             try {
                 val session = app.container.session
@@ -61,17 +72,13 @@ class OverviewWidget : AppWidgetProvider() {
                         setTextViewText(R.id.w_updated, "")
                     }
                 } else {
+                    val host = session.account.host
                     try {
                         val o = withTimeout(25_000) { session.loadOverview() }
-                        render(context, session.account.host, o)
+                        WidgetCache.save(context, host, o)
+                        render(context, host, o, System.currentTimeMillis())
                     } catch (e: Exception) {
-                        base(context).apply {
-                            setTextViewText(R.id.w_host, session.account.host)
-                            setTextViewText(R.id.w_status, "Нет связи с сервером")
-                            setTextColor(R.id.w_dot, DANGER)
-                            setTextViewText(R.id.w_alert, e.message.orEmpty().take(120))
-                            setTextViewText(R.id.w_updated, stamp())
-                        }
+                        offline(context, host, friendly(e))
                     }
                 }
                 ids.forEach { mgr.updateAppWidget(it, views) }
@@ -81,45 +88,6 @@ class OverviewWidget : AppWidgetProvider() {
         }
     }
 
-    private fun render(context: Context, host: String, o: Overview): RemoteViews = base(context).apply {
-        setTextViewText(R.id.w_host, host)
-        setTextViewText(R.id.w_status, if (o.companion?.installed == false) "На связи · без ncadmin_api" else "Сервер на связи")
-        setTextColor(R.id.w_dot, if (o.companion?.installed == false) WARNING else SUCCESS)
-        setTextViewText(R.id.w_users, (o.stats.users ?: o.sampled).toString())
-        setTextViewText(R.id.w_active, o.stats.active24h?.toString() ?: "—")
-        setTextViewText(R.id.w_free, o.stats.freeBytes?.let { formatBytes(it) } ?: "—")
-        val alert = when {
-            o.quotaAlerts.isNotEmpty() -> {
-                val first = o.quotaAlerts.first()
-                val more = if (o.quotaAlerts.size > 1) " и ещё ${o.quotaAlerts.size - 1}" else ""
-                "Квота заполнена: ${first.id}$more"
-            }
-            o.disabled > 0 -> "Заблокировано учётных записей: ${o.disabled}"
-            else -> "Предупреждений нет"
-        }
-        setTextViewText(R.id.w_alert, alert)
-        setTextColor(R.id.w_alert, if (o.quotaAlerts.isNotEmpty()) DANGER else MUTED)
-        setTextViewText(R.id.w_updated, stamp())
-    }
-
-    /** Разметка с обработчиками нажатий: весь виджет открывает приложение, кнопка — обновляет. */
-    private fun base(context: Context) = RemoteViews(context.packageName, R.layout.widget_overview).apply {
-        val open = PendingIntent.getActivity(
-            context, 0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val refresh = PendingIntent.getBroadcast(
-            context, 1,
-            Intent(context, OverviewWidget::class.java).setAction(ACTION_REFRESH),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        setOnClickPendingIntent(R.id.widget_root, open)
-        setOnClickPendingIntent(R.id.w_refresh, refresh)
-    }
-
-    private fun stamp(): String = "Обновлено " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date())
-
     companion object {
         const val ACTION_REFRESH = "ru.tomas.ncadmin.widget.REFRESH"
         private val SUCCESS = Color.parseColor("#63D6A5")
@@ -128,13 +96,153 @@ class OverviewWidget : AppWidgetProvider() {
         private val MUTED = Color.parseColor("#8E98A8")
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-        /** Попросить виджеты обновиться (если хотя бы один установлен). */
-        fun requestUpdate(context: Context) {
-            val mgr = AppWidgetManager.getInstance(context) ?: return
-            val ids = mgr.getAppWidgetIds(ComponentName(context, OverviewWidget::class.java))
-            if (ids.isNotEmpty()) {
-                context.sendBroadcast(Intent(context, OverviewWidget::class.java).setAction(ACTION_REFRESH))
+        private fun widgetIds(context: Context): IntArray =
+            AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, OverviewWidget::class.java))
+
+        /** Приложение уже загрузило сводку — сразу показываем её в виджете, без сетевого запроса. */
+        fun pushFromApp(context: Context, host: String, o: Overview) {
+            WidgetCache.save(context, host, o)
+            val ids = widgetIds(context)
+            if (ids.isEmpty()) return
+            val views = render(context, host, o, System.currentTimeMillis())
+            val mgr = AppWidgetManager.getInstance(context)
+            ids.forEach { mgr.updateAppWidget(it, views) }
+        }
+
+        private fun render(context: Context, host: String, o: Overview, at: Long): RemoteViews {
+            val snap = WidgetCache.snapshot(host, o, at)
+            return fromSnapshot(context, snap).apply {
+                setTextViewText(
+                    R.id.w_status,
+                    if (o.companion?.installed == false) "На связи · без ncadmin_api" else "Сервер на связи",
+                )
+                setTextColor(R.id.w_dot, if (o.companion?.installed == false) WARNING else SUCCESS)
+                setTextViewText(R.id.w_updated, "Обновлено " + time(at))
             }
         }
+
+        /** Нет связи: последние данные (если были) + понятная причина. */
+        private fun offline(context: Context, host: String, reason: String): RemoteViews {
+            val cached = WidgetCache.load(context)?.takeIf { it.host == host }
+            val views = if (cached != null) fromSnapshot(context, cached) else base(context).apply {
+                setTextViewText(R.id.w_host, host)
+            }
+            return views.apply {
+                setTextViewText(R.id.w_status, "Нет связи с сервером")
+                setTextColor(R.id.w_dot, DANGER)
+                setTextViewText(R.id.w_alert, reason)
+                setTextColor(R.id.w_alert, DANGER)
+                setTextViewText(
+                    R.id.w_updated,
+                    if (cached != null) "Данные от ${time(cached.at)} · проверено ${time(System.currentTimeMillis())}"
+                    else "Проверено ${time(System.currentTimeMillis())}",
+                )
+            }
+        }
+
+        private fun fromSnapshot(context: Context, s: WidgetCache.Snapshot): RemoteViews = base(context).apply {
+            setTextViewText(R.id.w_host, s.host)
+            setTextViewText(R.id.w_users, s.users)
+            setTextViewText(R.id.w_active, s.active)
+            setTextViewText(R.id.w_free, s.free)
+            setTextViewText(R.id.w_alert, s.alert)
+            setTextColor(R.id.w_alert, if (s.alertDanger) DANGER else MUTED)
+        }
+
+        /** Разметка с обработчиками: весь виджет открывает приложение, кнопка — обновляет. */
+        private fun base(context: Context) = RemoteViews(context.packageName, R.layout.widget_overview).apply {
+            val open = PendingIntent.getActivity(
+                context, 0,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val refresh = PendingIntent.getBroadcast(
+                context, 1,
+                Intent(context, OverviewWidget::class.java).setAction(ACTION_REFRESH),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            setOnClickPendingIntent(R.id.widget_root, open)
+            setOnClickPendingIntent(R.id.w_refresh, refresh)
+        }
+
+        private fun time(millis: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+
+        /** Человеческая причина вместо сырого текста исключения. */
+        private fun friendly(e: Throwable): String {
+            var t: Throwable? = e
+            while (t != null) {
+                when (t) {
+                    is UnknownHostException -> return "Адрес сервера не найден в текущей сети"
+                    is ConnectException, is NoRouteToHostException ->
+                        return "Сервер недоступен из текущей сети. Нужен VPN, или система не даёт виджету выходить в сеть в фоне — откройте приложение"
+                    is SocketTimeoutException, is TimeoutCancellationException -> return "Сервер не ответил вовремя"
+                    is SSLException -> return "Ошибка TLS-сертификата сервера"
+                }
+                t = t.cause
+            }
+            return e.message?.take(100) ?: "Ошибка соединения"
+        }
+    }
+}
+
+/** Последние успешные данные виджета (переживают перезапуск и отсутствие сети). */
+object WidgetCache {
+    data class Snapshot(
+        val host: String,
+        val users: String,
+        val active: String,
+        val free: String,
+        val alert: String,
+        val alertDanger: Boolean,
+        val at: Long,
+    )
+
+    private const val PREFS = "overview_widget"
+
+    fun snapshot(host: String, o: Overview, at: Long): Snapshot {
+        val alert = when {
+            o.quotaAlerts.isNotEmpty() -> {
+                val more = if (o.quotaAlerts.size > 1) " и ещё ${o.quotaAlerts.size - 1}" else ""
+                "Квота заполнена: ${o.quotaAlerts.first().id}$more"
+            }
+            o.disabled > 0 -> "Заблокировано учётных записей: ${o.disabled}"
+            else -> "Предупреждений нет"
+        }
+        return Snapshot(
+            host = host,
+            users = (o.stats.users ?: o.sampled).toString(),
+            active = o.stats.active24h?.toString() ?: "—",
+            free = o.stats.freeBytes?.let { formatBytes(it) } ?: "—",
+            alert = alert,
+            alertDanger = o.quotaAlerts.isNotEmpty(),
+            at = at,
+        )
+    }
+
+    fun save(context: Context, host: String, o: Overview) {
+        val s = snapshot(host, o, System.currentTimeMillis())
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("host", s.host)
+            .putString("users", s.users)
+            .putString("active", s.active)
+            .putString("free", s.free)
+            .putString("alert", s.alert)
+            .putBoolean("alertDanger", s.alertDanger)
+            .putLong("at", s.at)
+            .apply()
+    }
+
+    fun load(context: Context): Snapshot? {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val host = p.getString("host", null) ?: return null
+        return Snapshot(
+            host = host,
+            users = p.getString("users", "—") ?: "—",
+            active = p.getString("active", "—") ?: "—",
+            free = p.getString("free", "—") ?: "—",
+            alert = p.getString("alert", "") ?: "",
+            alertDanger = p.getBoolean("alertDanger", false),
+            at = p.getLong("at", 0L),
+        )
     }
 }
