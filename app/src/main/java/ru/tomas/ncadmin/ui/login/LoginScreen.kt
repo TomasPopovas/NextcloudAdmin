@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ru.tomas.ncadmin.R
@@ -87,6 +88,12 @@ fun LoginScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val p = Glass.colors
+
+    // Вернулись из браузера — сразу проверяем, завершён ли вход.
+    LifecycleResumeEffect(vm) {
+        vm.onResume()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(Unit) {
         vm.events.collect { ev ->

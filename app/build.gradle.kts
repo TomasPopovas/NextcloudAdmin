@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 35
         // Версия берётся из тега (v1.2.3 → 1.2.3) в CI, локально — значение по умолчанию.
-        val ver = System.getenv("ORBIT_VERSION")?.removePrefix("v") ?: "1.0.0"
+        val ver = System.getenv("ORBIT_VERSION")?.removePrefix("v") ?: "1.0.1"
         val parts = ver.split('.', '-').mapNotNull { it.toIntOrNull() } + listOf(0, 0, 0)
         versionName = ver
         versionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]

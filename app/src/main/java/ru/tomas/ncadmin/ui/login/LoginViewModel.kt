@@ -47,6 +47,13 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
 
     private var loginJob: Job? = null
 
+    /** Сигнал «пользователь вернулся в приложение» — опросить сервер сразу. */
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+
+    fun onResume() {
+        if (_state.value.phase is LoginPhase.WaitingBrowser) wake.trySend(Unit)
+    }
+
     init {
         viewModelScope.launch { container.accounts.accounts.collect { list -> _state.update { it.copy(accounts = list) } } }
         viewModelScope.launch { container.accounts.currentId.collect { id -> _state.update { it.copy(currentId = id) } } }
@@ -67,7 +74,7 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                 _state.update { it.copy(phase = LoginPhase.WaitingBrowser(started.loginUrl)) }
                 _events.send(LoginEvent.OpenUrl(started.loginUrl))
 
-                val result = container.loginFlow.poll(started)
+                val result = container.loginFlow.poll(started, wake)
                 _state.update { it.copy(phase = LoginPhase.Verifying) }
 
                 val serverUrl = result.server.ifBlank { url }.trimEnd('/')
@@ -78,12 +85,12 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
                     appPassword = result.appPassword,
                 )
                 val probe = container.probeSession(candidate)
-                val info: ServerInfo = probe.server.serverInfo()
+                val info: ServerInfo = retryNetwork { probe.server.serverInfo() }
                 if (!info.isSupported) {
                     _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_version_short, info.versionString))) }
                     return@launch
                 }
-                val me = probe.server.currentUser()
+                val me = retryNetwork { probe.server.currentUser() }
                 if ("admin" !in me.groups) {
                     _state.update { it.copy(phase = LoginPhase.Error(L.s(R.string.login_error_not_admin_short, me.id))) }
                     return@launch
@@ -116,6 +123,19 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
     fun startDemo() {
         ru.tomas.ncadmin.LaunchOptions.seedDemo(container)
         viewModelScope.launch { _events.send(LoginEvent.LoggedIn) }
+    }
+
+    /** Несколько попыток при сетевой ошибке (сразу после возврата из браузера сеть может быть ещё недоступна). */
+    private suspend fun <T> retryNetwork(attempts: Int = 4, block: suspend () -> T): T {
+        repeat(attempts - 1) {
+            try {
+                return block()
+            } catch (e: java.io.IOException) {
+                if (e is ru.tomas.ncadmin.data.api.OcsException) throw e
+                kotlinx.coroutines.delay(1500)
+            }
+        }
+        return block()
     }
 
     private fun normalizeUrl(input: String): String? {

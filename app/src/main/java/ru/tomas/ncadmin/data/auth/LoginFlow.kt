@@ -4,6 +4,8 @@ import ru.tomas.ncadmin.L
 import ru.tomas.ncadmin.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -71,13 +73,31 @@ class LoginFlow(private val http: OkHttpClient) {
         }
     }
 
-    /** Опрос до результата либо до отмены корутины. */
-    suspend fun poll(started: Started, intervalMs: Long = 2000, timeoutMs: Long = 10 * 60 * 1000): Result {
+    /**
+     * Опрос до результата либо до отмены корутины.
+     *
+     * Пока пользователь входит в браузере, приложение в фоне, и на части устройств
+     * (ограничение фоновых данных, файрвол, AdGuard, режим батареи) сеть ему в это время
+     * недоступна. Поэтому сетевые ошибки не обрывают вход: опрос продолжается до истечения
+     * срока токена (20 минут), а [wake] позволяет опросить сразу при возврате в приложение.
+     */
+    suspend fun poll(
+        started: Started,
+        wake: ReceiveChannel<Unit>? = null,
+        intervalMs: Long = 2000,
+        timeoutMs: Long = 20 * 60 * 1000,
+    ): Result {
         val deadline = System.currentTimeMillis() + timeoutMs
+        var lastError: IOException? = null
         while (System.currentTimeMillis() < deadline) {
-            pollOnce(started)?.let { return it }
-            delay(intervalMs)
+            try {
+                pollOnce(started)?.let { return it }
+                lastError = null
+            } catch (e: IOException) {
+                lastError = e
+            }
+            if (wake != null) withTimeoutOrNull(intervalMs) { wake.receive() } else delay(intervalMs)
         }
-        throw IOException(L.s(R.string.err_login_timeout))
+        throw lastError ?: IOException(L.s(R.string.err_login_timeout))
     }
 }
