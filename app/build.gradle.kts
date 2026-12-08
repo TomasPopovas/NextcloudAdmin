@@ -27,12 +27,14 @@ android {
 
     signingConfigs {
         create("release") {
-            val ks = System.getenv("ORBIT_KEYSTORE")
+            // Незаданный секрет GitHub приходит пустой строкой, поэтому пустое значение = не задано.
+            fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
+            val ks = env("ORBIT_KEYSTORE")
             if (ks != null) {
                 storeFile = file(ks)
-                storePassword = System.getenv("ORBIT_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("ORBIT_KEY_ALIAS") ?: "orbit"
-                keyPassword = System.getenv("ORBIT_KEY_PASSWORD") ?: System.getenv("ORBIT_KEYSTORE_PASSWORD")
+                storePassword = env("ORBIT_KEYSTORE_PASSWORD")
+                keyAlias = env("ORBIT_KEY_ALIAS") ?: "orbit"
+                keyPassword = env("ORBIT_KEY_PASSWORD") ?: env("ORBIT_KEYSTORE_PASSWORD")
             }
         }
     }
