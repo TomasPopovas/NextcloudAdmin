@@ -259,3 +259,21 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 Каждый push собирается в GitHub Actions. Релизы создаются из тегов `vX.Y.Z` (или через *Actions → Build → Run workflow* с номером версии) и содержат APK, `ncadmin_api.tar.gz` и описание из `docs/releases/`. Скриншоты делает workflow *Screenshots* в демо-режиме.
 
 Технологии: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; без Google Play Services.
+
+
+---
+
+## Roadmap
+
+Planned, no dates. English · Deutsch · Русский
+
+- **Color schemes** — several accent palettes and dynamic color (Android 12+) in addition to the current dark and light theme.
+- **Farbschemata** — mehrere Akzentpaletten und dynamische Farben (Android 12+) zusätzlich zum aktuellen hellen und dunklen Design.
+- **Цветовые схемы** — несколько акцентных палитр и динамические цвета (Android 12+) в дополнение к текущей тёмной и светлой теме.
+- **Security overview** — results of the Nextcloud security and setup checks in one place.
+- **Sicherheitsübersicht** — Ergebnisse der Nextcloud-Sicherheits- und Einrichtungsprüfungen an einem Ort.
+- **Обзор безопасности** — результаты проверок безопасности и настройки Nextcloud в одном месте.
+- **Server alerts** — notifications about problems (full quota, failed background jobs, unreachable server).
+- **Server-Warnungen** — Benachrichtigungen bei Problemen (volles Kontingent, fehlgeschlagene Hintergrundjobs, Server nicht erreichbar).
+- **Уведомления о сбоях** — оповещения о проблемах (заполненная квота, ошибки фоновых заданий, недоступный сервер).
+- **F-Droid** — publication in the F-Droid catalog.
