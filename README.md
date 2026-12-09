@@ -260,23 +260,18 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 
 Технологии: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; без Google Play Services.
 
-
 ---
 
 ## Roadmap
 
 Planned, no dates. English · Deutsch · Русский
 
+- **Access control for admins** — the owner sets on the server who may do what in Orbit: full, read-only or custom rights (users, groups, apps, settings sections, `config.php`), with a log of changes made through the app. Applies only to Orbit; in the Nextcloud web interface admins keep their full rights.
+- **Zugriffssteuerung für Admins** — der Eigentümer legt auf dem Server fest, was wer in Orbit darf: volle, schreibgeschützte oder benutzerdefinierte Rechte (Benutzer, Gruppen, Apps, Einstellungsbereiche, `config.php`), mit Protokoll der über die App vorgenommenen Änderungen. Gilt nur für Orbit; in der Nextcloud-Weboberfläche behalten Admins ihre vollen Rechte.
+- **Ограничение прав администраторов** — владелец на сервере задаёт, что кому можно в Orbit: полный доступ, только чтение или выборочные права (пользователи, группы, приложения, разделы настроек, `config.php`), с журналом изменений, сделанных через приложение. Действует только в Orbit; в веб-интерфейсе Nextcloud администраторы сохраняют полные права.
+- **Group admins and delegated admins** — sign-in for group admins and accounts with delegated admin sections, showing only what they are allowed to do.
+- **Gruppenadmins und delegierte Admins** — Anmeldung für Gruppenadmins und Konten mit delegierten Admin-Bereichen; angezeigt wird nur, was erlaubt ist.
+- **Администраторы групп и делегированные администраторы** — вход для администраторов групп и учётных записей с делегированными разделами администрирования; показываются только доступные им действия.
 - **Color schemes** — several accent palettes and dynamic color (Android 12+) in addition to the current dark and light theme.
 - **Farbschemata** — mehrere Akzentpaletten und dynamische Farben (Android 12+) zusätzlich zum aktuellen hellen und dunklen Design.
 - **Цветовые схемы** — несколько акцентных палитр и динамические цвета (Android 12+) в дополнение к текущей тёмной и светлой теме.
-- **Security overview** — results of the Nextcloud security and setup checks in one place.
-- **Sicherheitsübersicht** — Ergebnisse der Nextcloud-Sicherheits- und Einrichtungsprüfungen an einem Ort.
-- **Обзор безопасности** — результаты проверок безопасности и настройки Nextcloud в одном месте.
-- **Server alerts** — notifications about problems (full quota, failed background jobs, unreachable server).
-- **Server-Warnungen** — Benachrichtigungen bei Problemen (volles Kontingent, fehlgeschlagene Hintergrundjobs, Server nicht erreichbar).
-- **Уведомления о сбоях** — оповещения о проблемах (заполненная квота, ошибки фоновых заданий, недоступный сервер).
-- **Access control for admins** — the owner can make another admin read-only in Orbit or choose what that admin may manage. Applies only to the app; in the web interface admins keep their full rights.
-- **Zugriffssteuerung für Admins** — der Eigentümer kann einen anderen Admin in Orbit auf schreibgeschützt setzen oder festlegen, was dieser verwalten darf. Gilt nur für die App; in der Weboberfläche behalten Admins ihre vollen Rechte.
-- **Ограничение прав администраторов** — владелец может перевести другого администратора в Orbit в режим «только чтение» или выбрать, чем тот управляет. Действует только в приложении; в веб-интерфейсе администраторы сохраняют полные права.
-- **F-Droid** — publication in the F-Droid catalog.
