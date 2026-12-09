@@ -276,4 +276,7 @@ Planned, no dates. English · Deutsch · Русский
 - **Server alerts** — notifications about problems (full quota, failed background jobs, unreachable server).
 - **Server-Warnungen** — Benachrichtigungen bei Problemen (volles Kontingent, fehlgeschlagene Hintergrundjobs, Server nicht erreichbar).
 - **Уведомления о сбоях** — оповещения о проблемах (заполненная квота, ошибки фоновых заданий, недоступный сервер).
+- **Access control for admins** — the owner can make another admin read-only in Orbit or choose what that admin may manage. Applies only to the app; in the web interface admins keep their full rights.
+- **Zugriffssteuerung für Admins** — der Eigentümer kann einen anderen Admin in Orbit auf schreibgeschützt setzen oder festlegen, was dieser verwalten darf. Gilt nur für die App; in der Weboberfläche behalten Admins ihre vollen Rechte.
+- **Ограничение прав администраторов** — владелец может перевести другого администратора в Orbit в режим «только чтение» или выбрать, чем тот управляет. Действует только в приложении; в веб-интерфейсе администраторы сохраняют полные права.
 - **F-Droid** — publication in the F-Droid catalog.
