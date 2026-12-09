@@ -10,6 +10,7 @@
 [![Release](https://img.shields.io/github/v/release/TomasPopovas/orbit-nextcloud-admin?label=release)](https://github.com/TomasPopovas/orbit-nextcloud-admin/releases/latest)
 ![Nextcloud 33+](https://img.shields.io/badge/Nextcloud-33%2B-0082c9)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 [English](#english) · [Deutsch](#deutsch) · [Русский](#русский)
 
@@ -110,6 +111,10 @@ Every push is built by GitHub Actions. Releases are created from tags `vX.Y.Z` (
 
 Tech: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; no Google Play Services.
 
+### License
+
+Orbit and the ncadmin_api companion are free software under the [GNU Affero General Public License v3.0](LICENSE) — the same licence as Nextcloud.
+
 ---
 
 ## Deutsch
@@ -185,6 +190,10 @@ Jeder Push wird von GitHub Actions gebaut. Releases entstehen aus Tags `vX.Y.Z` 
 
 Technik: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; ohne Google Play Services.
 
+### Lizenz
+
+Orbit und die Begleit-App ncadmin_api sind freie Software unter der [GNU Affero General Public License v3.0](LICENSE) — derselben Lizenz wie Nextcloud.
+
 ---
 
 ## Русский
@@ -259,6 +268,10 @@ sudo rm -rf /var/www/nextcloud/apps/ncadmin_api
 Каждый push собирается в GitHub Actions. Релизы создаются из тегов `vX.Y.Z` (или через *Actions → Build → Run workflow* с номером версии) и содержат APK, `ncadmin_api.tar.gz` и описание из `docs/releases/`. Скриншоты делает workflow *Screenshots* в демо-режиме.
 
 Технологии: Kotlin, Jetpack Compose, OkHttp, kotlinx.serialization; без Google Play Services.
+
+### Лицензия
+
+Orbit и companion-приложение ncadmin_api — свободное ПО под лицензией [GNU Affero General Public License v3.0](LICENSE), той же, что у Nextcloud.
 
 ---
 
