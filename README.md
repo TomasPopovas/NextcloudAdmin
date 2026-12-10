@@ -29,6 +29,12 @@
 
 Orbit is an Android app for Nextcloud administrators. Check how a server is doing, manage people and groups, and change server settings from your phone, tablet or foldable — without opening the web admin panel.
 
+### Why Orbit exists, and how it's made
+
+I look after several Nextcloud servers, and admin requests often reach me on the road: there's no laptop at hand, or getting it out, connecting and finding the right page takes longer than the task itself. Orbit is the tool I was missing — everyday admin tasks from the phone in seconds.
+
+Orbit is built with substantial help from an AI coding assistant (Claude). The idea, the design decisions, testing and maintenance are mine, and I use Orbit on my own production servers. The full source code of the app and the server companion is open, so you can check exactly what it does.
+
 ### Features
 
 - **Overview** — server status, number of users, users active in the last 24 hours, free space, accounts that ran out of quota or are disabled. Also available as a **home-screen widget**.
@@ -121,6 +127,12 @@ Orbit and the ncadmin_api companion are free software under the [GNU Affero Gene
 
 Orbit ist eine Android-App für Nextcloud-Administratoren. Behalten Sie den Zustand des Servers im Blick, verwalten Sie Benutzer und Gruppen und ändern Sie Servereinstellungen auf Smartphone, Tablet oder Foldable — ohne die Web-Administration zu öffnen.
 
+### Warum es Orbit gibt und wie es entsteht
+
+Ich betreue mehrere Nextcloud-Server, und Admin-Anfragen erreichen mich oft unterwegs: Es ist kein Laptop zur Hand, oder ihn auszupacken, sich zu verbinden und die richtige Seite zu finden dauert länger als die Aufgabe selbst. Orbit ist das Werkzeug, das mir gefehlt hat — alltägliche Admin-Aufgaben in Sekunden vom Telefon aus.
+
+Orbit entsteht mit umfangreicher Hilfe eines KI-Programmierassistenten (Claude). Die Idee, die Designentscheidungen, das Testen und die Pflege liegen bei mir, und ich nutze Orbit auf meinen eigenen Produktivservern. Der vollständige Quellcode der App und der Server-Begleit-App ist offen, sodass Sie genau prüfen können, was sie tut.
+
 ### Funktionen
 
 - **Übersicht** — Serverstatus, Anzahl der Benutzer, aktive Benutzer der letzten 24 Stunden, freier Speicher, Konten mit vollem Kontingent oder deaktivierte Konten. Auch als **Widget für den Startbildschirm**.
@@ -199,6 +211,12 @@ Orbit und die Begleit-App ncadmin_api sind freie Software unter der [GNU Affero 
 ## Русский
 
 Orbit — Android-приложение для администраторов Nextcloud. Следите за состоянием сервера, управляйте пользователями и группами и меняйте параметры сервера с телефона, планшета или складного смартфона — без веб-панели администратора.
+
+### Зачем появился Orbit и как он сделан
+
+Я администрирую несколько серверов Nextcloud, и заявки на админские действия часто приходят, когда я в дороге: ноутбука под рукой нет, а даже если есть — достать его, подключиться и найти нужную страницу дольше, чем выполнить саму задачу. Orbit — инструмент, которого мне не хватало: повседневные задачи администратора с телефона за секунды.
+
+Orbit создаётся с активной помощью ИИ-ассистента для программирования (Claude). Идея, решения по устройству приложения, тестирование и сопровождение — мои, и я сам пользуюсь Orbit на своих рабочих серверах. Исходный код приложения и серверного companion полностью открыт, так что можно проверить, что именно он делает.
 
 ### Возможности
 
